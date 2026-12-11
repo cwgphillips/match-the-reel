@@ -8,6 +8,7 @@ by Rotten Tomatoes and or IMDb score
 1. Some film names still appearing as IDs
     - e.g. Q142309365  
 1. Add language filter with default to be English
+1. Allow results to be toggled between grid of artwork to more of a tabulated list with mini icons/artwork 
 
 ## General 
 1. Optimise the order on the SPARQL queries.
