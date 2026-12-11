@@ -22,3 +22,15 @@
 - Adhere to a clean architecture. Keep API logic separate from UI components.
 - Maintain documentation (e.g., `docs/spec.md`, `docs/Agent.md`) as the project evolves. Whenever code changes are made, evaluate if the documentation needs updating. If so, ask the user if they would like the documentation updated.
 - Use British English spelling and grammar throughout the codebase, documentation, and UI.
+
+## Terminal & Command Output Hygiene
+- Always pass quiet/non-interactive flags to CLI tools to minimize token usage: use `npm install --silent --no-progress`, `npx vitest run --reporter=dot`, and `npx tsc --noEmit --pretty false`.
+- Pipe large outputs through `| tail -n 50` when debugging errors, and never run watch-mode commands (`npm run dev`, `vitest` without `run`).
+
+## Context & File Hygiene
+- Never scan or read entire directories (such as `/docs` or `/src`) wholesale; read only the specific files required for the active stage.
+- Exclude `node_modules/`, lockfiles (`package-lock.json`), and build artifacts from context reads.
+- Prefer targeted diff edits (`replace_in_file`) over full-file rewrites (`write_to_file`) when modifying existing files to minimize output tokens.
+
+## Task Handoff & Context Limits
+- Keep active task context lean; if context usage approaches 150k–200k tokens or a distinct implementation stage finishes, pause and provide a concise hand-off summary (modified files, verification results, and key interfaces) so the next stage can start in a fresh task.
