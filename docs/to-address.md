@@ -1,16 +1,16 @@
 # List of thigns to address
 
 ## Discover Page
-1. Place holder film artwork too large, reduce by approximately one third in height
-1. the artwork still isn't pulling images from dbpedia, this should be default/preference 
-1. Sort & result limit should also allow sorting 
+1. [ ] Place holder film artwork too large, reduce by approximately one third in height
+1. [ ] the artwork still isn't pulling images from dbpedia, this should be default/preference 
+1. [ ] Sort & result limit should also allow sorting 
 by Rotten Tomatoes and or IMDb score
-1. Some film names still appearing as IDs
+1. [ ] Some film names still appearing as IDs
     - e.g. Q142309365  
-1. Add language filter with default to be English
-1. Allow results to be toggled between grid of artwork to more of a tabulated list with mini icons/artwork 
+1. [ ] Add language filter with default to be English
+1. [ ] Allow results to be toggled between grid of artwork to more of a tabulated list with mini icons/artwork 
 
 ## General 
-1. Optimise the order on the SPARQL queries.
-1. Can we remove the need for external sites requiring API keys
-1. Can we register users using the social/google/outlook account and store their lists and preferences remotely
+1. [ ] Optimise the order on the SPARQL queries.
+1. [ ] Can we remove the need for external sites requiring API keys
+1. [ ] Can we register users using the social/google/outlook account and store their lists and preferences remotely
