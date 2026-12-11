@@ -30,6 +30,7 @@ The application will query client-side data from:
 - Client-side heavy, minimal backend.
 - Service layers for interacting with SPARQL and REST APIs.
 - Global state management (e.g., Zustand) for user preferences (streaming services, location).
+- **Error Handling:** Robust error boundaries and service-level error handling for failed API requests or missing keys.
 - **Data Persistence:** 
   - **User Data:** The "My List" feature, application preferences (such as selected "Places Available" for streaming), and the local actor search history (`cachedActors`) will be saved locally using the browser's `localStorage` (via Zustand's `persist` middleware). This ensures data is retained seamlessly between sessions.
   - **API Keys:** If users are required to provide their own credentials/API keys (e.g., TMDB, OMDb, JustWatch) to query sources, these will also be securely stored in `localStorage`. This ensures keys remain entirely on the client side and never touch a backend server.

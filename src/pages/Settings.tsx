@@ -145,7 +145,7 @@ export default function Settings() {
 
   return (
     <section className="max-w-3xl mx-auto py-6 space-y-6">
-      <header className="space-y-2">
+      <header className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-2">
         <h1 className="text-3xl font-bold text-slate-900">Settings</h1>
         <p className="text-slate-600">
           Manage your external API credentials, region, and preferred streaming

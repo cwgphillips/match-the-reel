@@ -164,7 +164,6 @@ const MovieDetails: React.FC = () => {
         setMovie(movieData);
       } catch (err) {
         setError('An unexpected error occurred while fetching movie details.');
-        console.error(err);
       } finally {
         setLoading(false);
       }
