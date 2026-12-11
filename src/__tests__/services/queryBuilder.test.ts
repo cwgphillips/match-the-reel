@@ -48,38 +48,42 @@ describe('queryBuilder', () => {
       sortDirection: 'desc',
     });
 
-    expect(query).toContain('?film wdt:P31/wdt:P279* wd:Q11424 .');
+    expect(query).toContain('?film wdt:P31 wd:Q11424 .');
     expect(query).toContain('VALUES ?countryFilter { wd:Q145 }');
     expect(query).toContain('VALUES ?actorFilter { wd:Q38111 }');
     expect(query).toContain('?genreFilter IN (wd:Q130232)');
     expect(query).toContain('"comedy"');
     expect(query).toContain('?film (wdt:P2629|wdt:P1657) ?ageRatingFilter .');
     expect(query).toContain('"15"');
-    expect(query).toContain('FILTER(YEAR(?releaseDate) >= 1995)');
-    expect(query).toContain('FILTER(YEAR(?releaseDate) <= 2022)');
-    expect(query).toContain('?film wdt:P2047 ?duration .');
-    expect(query).toContain('FILTER(?duration >= 90)');
+    expect(query).toContain('?rawDate >= "1995-01-01T00:00:00Z"^^xsd:dateTime');
+    expect(query).toContain('?rawDate <= "2022-12-31T23:59:59Z"^^xsd:dateTime');
+    expect(query).toContain('?film wdt:P2047 ?rawDuration .');
+    expect(query).toContain('FILTER(?rawDuration >= 90)');
+    expect(query).toContain('GROUP BY ?film');
     expect(query).toContain('LIMIT 25');
     expect(query).toContain('OFFSET 50');
     expect(query).toContain('ORDER BY DESC(?releaseDate)');
   });
 
-  it('supports simplified query mode without heavy optional joins', () => {
+  it('supports simplified query mode without heavy optional joins or unindexed inner sorts', () => {
     const query = buildFilmDiscoveryQuery(
       { releaseYear: { max: 1980 } },
       { simplified: true }
     );
 
-    expect(query).toContain('FILTER(YEAR(?releaseDate) <= 1980)');
-    expect(query).not.toContain('OPTIONAL { ?film wdt:P136 ?genre . }');
+    expect(query).toContain('?rawDate <= "1980-12-31T23:59:59Z"^^xsd:dateTime');
+    expect(query).toContain('GROUP BY ?film');
+    expect(query).not.toContain('UNION { ?film wdt:P136 ?genre . }');
     expect(query).not.toContain('?genreLabel');
   });
 
-  it('builds safe actor lookup queries', () => {
+  it('builds EntitySearch-backed actor lookup queries', () => {
     const query = buildActorSearchQuery('Florence "Flo" Pugh', 10);
 
+    expect(query).toContain('wikibase:api "EntitySearch"');
     expect(query).toContain('wd:Q33999');
-    expect(query).toContain('florence \\"flo\\" pugh');
+    expect(query).toContain('Florence \\"Flo\\" Pugh');
+    expect(query).toContain('mwapi:limit "20"');
     expect(query).toContain('LIMIT 10');
   });
 });

@@ -156,6 +156,14 @@ export function normaliseWikidataBindings(
       if (!entry.ageRating && row.ageRatingLabel?.value?.trim()) {
         entry.ageRating = row.ageRatingLabel.value.trim();
       }
+      const nextDateRaw = row.releaseDate?.value;
+      if (nextDateRaw) {
+        const nextDate = nextDateRaw.slice(0, 10);
+        if (!entry.releaseDate || nextDate < entry.releaseDate) {
+          entry.releaseDate = nextDate;
+          entry.releaseYear = parseReleaseYear(nextDateRaw);
+        }
+      }
     }
 
     const genre = row.genreLabel?.value?.trim();
@@ -189,6 +197,54 @@ export function normaliseWikidataBindings(
     ageRating: item.ageRating,
   }));
 }
+
+const sortMovieSummaries = (
+  movies: MovieSummary[],
+  filters: DiscoveryFilters
+): MovieSummary[] => {
+  const sortBy = filters.sortBy ?? 'releaseYear';
+  const dir = filters.sortDirection === 'asc' ? 1 : -1;
+
+  return [...movies].sort((a, b) => {
+    if (sortBy === 'title') {
+      return a.title.localeCompare(b.title) * dir;
+    }
+
+    if (sortBy === 'durationMinutes') {
+      const durA = a.durationMinutes;
+      const durB = b.durationMinutes;
+      if (durA === undefined && durB === undefined) {
+        return a.title.localeCompare(b.title);
+      }
+      if (durA === undefined) {
+        return 1;
+      }
+      if (durB === undefined) {
+        return -1;
+      }
+      if (durA !== durB) {
+        return (durA - durB) * dir;
+      }
+      return a.title.localeCompare(b.title);
+    }
+
+    const dateA = a.releaseDate ?? (a.releaseYear !== undefined ? `${a.releaseYear}-01-01` : undefined);
+    const dateB = b.releaseDate ?? (b.releaseYear !== undefined ? `${b.releaseYear}-01-01` : undefined);
+    if (!dateA && !dateB) {
+      return a.title.localeCompare(b.title);
+    }
+    if (!dateA) {
+      return 1;
+    }
+    if (!dateB) {
+      return -1;
+    }
+    if (dateA !== dateB) {
+      return dateA.localeCompare(dateB) * dir;
+    }
+    return a.title.localeCompare(b.title);
+  });
+};
 
 async function executeSparqlQuery<TBinding extends Record<string, { type: 'uri' | 'literal' | 'typed-literal' | 'bnode'; value: string } | undefined>>(
   sparqlQuery: string,
@@ -245,11 +301,17 @@ export async function discoverFilms(
   const primaryQuery = buildFilmDiscoveryQuery(filters, { simplified: false });
   const primaryResponse = await executeSparqlQuery<WikidataFilmBinding>(
     primaryQuery,
-    options
+    {
+      ...options,
+      maxRetries: options.maxRetries ?? 0,
+    }
   );
 
   if (!('error' in primaryResponse)) {
-    const movies = normaliseWikidataBindings(primaryResponse.data);
+    const movies = sortMovieSummaries(
+      normaliseWikidataBindings(primaryResponse.data),
+      filters
+    );
     filmCache.set(cacheKey, movies);
     return {
       ok: true,
@@ -259,8 +321,12 @@ export async function discoverFilms(
     };
   }
 
-  // Fallback to simplified query on timeout or gateway timeout to prevent Wikidata 60s cutoffs
-  if (primaryResponse.error.code === 'TIMEOUT') {
+  const shouldFallback =
+    primaryResponse.error.code === 'TIMEOUT' ||
+    (primaryResponse.error.status !== undefined && primaryResponse.error.status >= 500);
+
+  // Fallback to simplified query on timeout or HTTP 5xx (Wikidata Blazegraph reports timeouts as HTTP 500)
+  if (shouldFallback) {
     const simplifiedQuery = buildFilmDiscoveryQuery(filters, { simplified: true });
     const fallbackResponse = await executeSparqlQuery<WikidataFilmBinding>(
       simplifiedQuery,
@@ -271,7 +337,10 @@ export async function discoverFilms(
     );
 
     if (!('error' in fallbackResponse)) {
-      const movies = normaliseWikidataBindings(fallbackResponse.data);
+      const movies = sortMovieSummaries(
+        normaliseWikidataBindings(fallbackResponse.data),
+        filters
+      );
       filmCache.set(cacheKey, movies);
       return {
         ok: true,
@@ -281,9 +350,19 @@ export async function discoverFilms(
       };
     }
 
+    const fallbackIsTimeoutOr500 =
+      fallbackResponse.error.code === 'TIMEOUT' ||
+      (fallbackResponse.error.status !== undefined && fallbackResponse.error.status >= 500);
+
     return {
       ok: false,
-      error: fallbackResponse.error,
+      error: fallbackIsTimeoutOr500
+        ? {
+            ...fallbackResponse.error,
+            message:
+              'Wikidata took too long to respond (HTTP 500/timeout). Try adding a genre, country, or narrower release year range, or lowering max results.',
+          }
+        : fallbackResponse.error,
     };
   }
 
@@ -295,7 +374,7 @@ export async function discoverFilms(
 
 export async function searchActors(
   searchTerm: string,
-  limit = 15,
+  limit = 10,
   options: WikidataRequestOptions = {}
 ): Promise<ServiceResult<Array<{ id: string; name: string }>>> {
   const trimmed = searchTerm.trim();
@@ -324,7 +403,11 @@ export async function searchActors(
   }
 
   const query = buildActorSearchQuery(trimmed, limit);
-  const response = await executeSparqlQuery<WikidataActorBinding>(query, options);
+  const response = await executeSparqlQuery<WikidataActorBinding>(query, {
+    timeoutMs: 12_000,
+    maxRetries: 0,
+    ...options,
+  });
 
   if ('error' in response) {
     return {

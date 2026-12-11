@@ -37,7 +37,7 @@ export interface DiscoveryOption {
 export const FILM_GENRE_OPTIONS: readonly DiscoveryOption[] = [
   { value: 'Q188473', label: 'Action' },
   { value: 'Q319221', label: 'Adventure' },
-  { value: 'Q11424', label: 'Animation' },
+  { value: 'Q202866', label: 'Animation' },
   { value: 'Q645928', label: 'Biography' },
   { value: 'Q157443', label: 'Comedy' },
   { value: 'Q959790', label: 'Crime' },

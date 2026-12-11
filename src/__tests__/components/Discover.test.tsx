@@ -128,7 +128,7 @@ describe('Discover', () => {
     await waitFor(() => {
       expect(mockedSearchActors).toHaveBeenCalledWith(
         'Olivia Colman',
-        15,
+        10,
         expect.objectContaining({ signal: expect.any(AbortSignal) })
       );
     });
@@ -181,7 +181,7 @@ describe('Discover', () => {
     await waitFor(() => {
       expect(mockedSearchTmdbActors).toHaveBeenCalledWith(
         'Dev Patel',
-        15,
+        10,
         expect.objectContaining({ apiKey: 'tmdb-test-key' })
       );
     });
@@ -221,6 +221,9 @@ describe('Discover', () => {
     fireEvent.change(screen.getByLabelText('Release year minimum'), {
       target: { value: '1940' },
     });
+    fireEvent.change(screen.getByLabelText('Max results'), {
+      target: { value: '10' },
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
@@ -235,6 +238,7 @@ describe('Discover', () => {
         streamingServices: ['mubi'],
         releaseYear: { min: 1940 },
         durationMinutes: {},
+        limit: 10,
       }),
       expect.objectContaining({ signal: expect.any(AbortSignal) })
     );

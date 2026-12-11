@@ -52,7 +52,7 @@ const createDefaultFilters = (
   imdbScore: {},
   sortBy: 'releaseYear',
   sortDirection: 'desc',
-  limit: 40,
+  limit: 20,
 });
 
 export default function Discover() {
@@ -221,7 +221,7 @@ export default function Discover() {
     setActorSearchNotice(null);
 
     try {
-      const wikidataResult = await searchActors(term, 15, {
+      const wikidataResult = await searchActors(term, 10, {
         signal: controller.signal,
       });
 
@@ -248,7 +248,7 @@ export default function Discover() {
 
       const hasTmdbKey = tmdbApiKey.trim().length > 0;
       if (hasTmdbKey) {
-        const tmdbResult = await searchTmdbActors(term, 15, {
+        const tmdbResult = await searchTmdbActors(term, 10, {
           apiKey: tmdbApiKey,
           signal: controller.signal,
         });
@@ -476,9 +476,9 @@ export default function Discover() {
               htmlFor="discover-sort-by"
               className="block text-sm font-medium text-slate-700"
             >
-              Sort results
+              Sort & result limit
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <select
                 id="discover-sort-by"
                 aria-label="Sort by"
@@ -489,7 +489,7 @@ export default function Discover() {
                     sortBy: event.target.value as FilmSortField,
                   }))
                 }
-                className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               >
                 <option value="releaseYear">Release year</option>
                 <option value="title">Title</option>
@@ -506,10 +506,28 @@ export default function Discover() {
                     sortDirection: event.target.value as SortDirection,
                   }))
                 }
-                className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               >
                 <option value="desc">Descending</option>
                 <option value="asc">Ascending</option>
+              </select>
+
+              <select
+                id="discover-limit"
+                aria-label="Max results"
+                value={filters.limit ?? 20}
+                onChange={(event) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    limit: Number(event.target.value),
+                  }))
+                }
+                className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <option value={10}>Top 10</option>
+                <option value={20}>Top 20</option>
+                <option value={50}>Top 50</option>
+                <option value={100}>Top 100</option>
               </select>
             </div>
           </div>

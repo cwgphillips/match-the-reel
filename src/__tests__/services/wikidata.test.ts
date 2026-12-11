@@ -110,10 +110,10 @@ describe('wikidata service', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back to simplified query when the full query times out', async () => {
+  it('falls back to simplified query when the full query times out or returns HTTP 500', async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(makeJsonResponse({}, 504))
+      .mockResolvedValueOnce(makeJsonResponse({}, 500))
       .mockResolvedValueOnce(
         makeJsonResponse({
           head: { vars: ['film'] },
@@ -173,6 +173,54 @@ describe('wikidata service', () => {
       expect(result.data).toEqual([
         { id: 'Q38111', name: 'Leonardo DiCaprio' },
       ]);
+    }
+  });
+
+  it('sorts normalised discovery results deterministically by the requested sort field and direction', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      makeJsonResponse({
+        head: { vars: ['film', 'filmLabel', 'releaseDate', 'duration'] },
+        results: {
+          bindings: [
+            {
+              film: { type: 'uri', value: 'http://www.wikidata.org/entity/Q1' },
+              filmLabel: { type: 'literal', value: 'Alpha' },
+              releaseDate: { type: 'literal', value: '1991-01-01T00:00:00Z' },
+              duration: { type: 'literal', value: '95' },
+            },
+            {
+              film: { type: 'uri', value: 'http://www.wikidata.org/entity/Q2' },
+              filmLabel: { type: 'literal', value: 'Zeta' },
+              releaseDate: { type: 'literal', value: '2022-03-30T00:00:00Z' },
+              duration: { type: 'literal', value: '122' },
+            },
+            {
+              film: { type: 'uri', value: 'http://www.wikidata.org/entity/Q3' },
+              filmLabel: { type: 'literal', value: 'Mid' },
+              releaseDate: { type: 'literal', value: '2014-11-14T00:00:00Z' },
+              duration: { type: 'literal', value: '109' },
+            },
+          ],
+        },
+      })
+    );
+
+    const byYearDesc = await discoverFilms(
+      { actors: ['Q40504'], sortBy: 'releaseYear', sortDirection: 'desc' },
+      { fetchFn: fetchMock, maxRetries: 0, bypassCache: true }
+    );
+    expect(byYearDesc.ok).toBe(true);
+    if (byYearDesc.ok) {
+      expect(byYearDesc.data.map((m) => m.releaseYear)).toEqual([2022, 2014, 1991]);
+    }
+
+    const byTitleAsc = await discoverFilms(
+      { actors: ['Q40504'], sortBy: 'title', sortDirection: 'asc' },
+      { fetchFn: fetchMock, maxRetries: 0, bypassCache: true }
+    );
+    expect(byTitleAsc.ok).toBe(true);
+    if (byTitleAsc.ok) {
+      expect(byTitleAsc.data.map((m) => m.title)).toEqual(['Alpha', 'Mid', 'Zeta']);
     }
   });
 });

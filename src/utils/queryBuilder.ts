@@ -6,8 +6,8 @@ import type {
 } from '../types/models';
 
 const WIKIDATA_QID_REGEX = /^Q\d+$/;
-const DEFAULT_LIMIT = 40;
-const MAX_LIMIT = 200;
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
 
 export interface SparqlQueryOptions {
   simplified?: boolean;
@@ -153,6 +153,16 @@ const resolveOrderByClause = (
   return `ORDER BY ${dir}(?releaseDate)`;
 };
 
+const formatYearStartLiteral = (year: number): string => {
+  const padded = String(Math.floor(year)).padStart(4, '0');
+  return `"${padded}-01-01T00:00:00Z"^^xsd:dateTime`;
+};
+
+const formatYearEndLiteral = (year: number): string => {
+  const padded = String(Math.floor(year)).padStart(4, '0');
+  return `"${padded}-12-31T23:59:59Z"^^xsd:dateTime`;
+};
+
 export function buildFilmDiscoveryQuery(
   filters: DiscoveryFilters = {},
   options: SparqlQueryOptions = {}
@@ -172,16 +182,34 @@ export function buildFilmDiscoveryQuery(
   const releaseYearRange = normaliseNumericRange(filters.releaseYear);
   const durationRange = normaliseNumericRange(filters.durationMinutes);
 
-  const innerWhere: string[] = [
-    '?film wdt:P31/wdt:P279* wd:Q11424 .',
-    '?film wdt:P577 ?releaseDate .',
-  ];
+  const hasReleaseYearSpan = Boolean(
+    releaseYearRange &&
+      releaseYearRange.min !== undefined &&
+      releaseYearRange.max !== undefined &&
+      releaseYearRange.max - releaseYearRange.min <= 15
+  );
 
-  // Ensure films can be linked to external metadata/streaming APIs when enriching
-  if (!simplified) {
-    innerWhere.push('OPTIONAL { ?film wdt:P345 ?imdbId . }');
-    innerWhere.push('OPTIONAL { ?film wdt:P4947 ?tmdbId . }');
-  }
+  const hasSelectiveFilter =
+    actors.length > 0 ||
+    ageRatings.length > 0 ||
+    durationRange !== undefined ||
+    hasReleaseYearSpan ||
+    (genres.length > 0 && (countries.length > 0 || releaseYearRange !== undefined)) ||
+    (countries.length > 0 && releaseYearRange !== undefined);
+
+  const useInnerOrderBy = !simplified
+    ? hasSelectiveFilter || genres.length > 0 || countries.length > 0 || releaseYearRange !== undefined
+    : hasSelectiveFilter;
+
+  const includeInnerDuration =
+    durationRange !== undefined ||
+    (useInnerOrderBy && filters.sortBy === 'durationMinutes');
+
+  // Direct wdt:P31 wd:Q11424 avoids full subclass-tree traversal that times out on Wikidata
+  const innerWhere: string[] = [
+    '?film wdt:P31 wd:Q11424 .',
+    '?film wdt:P577 ?rawDate .',
+  ];
 
   innerWhere.push(...buildEntityOrLabelClause('genreFilter', 'wdt:P136', genres, 1));
   innerWhere.push(...buildEntityOrLabelClause('countryFilter', 'wdt:P495', countries, 2));
@@ -189,58 +217,58 @@ export function buildFilmDiscoveryQuery(
   innerWhere.push(...buildAgeRatingClause(ageRatings));
 
   if (releaseYearRange) {
+    const conditions: string[] = [];
     if (releaseYearRange.min !== undefined) {
-      const minYear = Math.floor(releaseYearRange.min);
-      innerWhere.push(`FILTER(YEAR(?releaseDate) >= ${minYear})`);
+      conditions.push(`?rawDate >= ${formatYearStartLiteral(releaseYearRange.min)}`);
     }
     if (releaseYearRange.max !== undefined) {
-      const maxYear = Math.floor(releaseYearRange.max);
-      innerWhere.push(`FILTER(YEAR(?releaseDate) <= ${maxYear})`);
+      conditions.push(`?rawDate <= ${formatYearEndLiteral(releaseYearRange.max)}`);
+    }
+    if (conditions.length > 0) {
+      innerWhere.push(`FILTER(${conditions.join(' && ')})`);
     }
   }
 
   if (durationRange) {
-    innerWhere.push('?film wdt:P2047 ?duration .');
+    innerWhere.push('?film wdt:P2047 ?rawDuration .');
     if (durationRange.min !== undefined) {
-      innerWhere.push(`FILTER(?duration >= ${Number(durationRange.min)})`);
+      innerWhere.push(`FILTER(?rawDuration >= ${Number(durationRange.min)})`);
     }
     if (durationRange.max !== undefined) {
-      innerWhere.push(`FILTER(?duration <= ${Number(durationRange.max)})`);
+      innerWhere.push(`FILTER(?rawDuration <= ${Number(durationRange.max)})`);
     }
-  } else if (filters.sortBy === 'durationMinutes') {
-    innerWhere.push('OPTIONAL { ?film wdt:P2047 ?duration . }');
+  } else if (includeInnerDuration) {
+    innerWhere.push('OPTIONAL { ?film wdt:P2047 ?rawDuration . }');
   }
 
   const innerSelectVars = [
     '?film',
-    '(MIN(?releaseDate) AS ?releaseDate)',
-    ...(durationRange || filters.sortBy === 'durationMinutes'
-      ? ['(SAMPLE(?duration) AS ?duration)']
-      : []),
-    ...(!simplified
-      ? ['(SAMPLE(?imdbId) AS ?imdbId)', '(SAMPLE(?tmdbId) AS ?tmdbId)']
-      : []),
+    '(MIN(?rawDate) AS ?releaseDate)',
+    ...(includeInnerDuration ? ['(SAMPLE(?rawDuration) AS ?duration)'] : []),
   ];
 
-  const innerOrderBy =
-    filters.sortBy === 'durationMinutes'
-      ? `ORDER BY ${filters.sortDirection === 'asc' ? 'ASC' : 'DESC'}(?duration)`
-      : `ORDER BY ${filters.sortDirection === 'asc' ? 'ASC' : 'DESC'}(?releaseDate)`;
+  const innerOrderDir = filters.sortDirection === 'asc' ? 'ASC' : 'DESC';
+  const innerOrderBy = !useInnerOrderBy
+    ? undefined
+    : filters.sortBy === 'durationMinutes'
+      ? `ORDER BY ${innerOrderDir}(?duration)`
+      : `ORDER BY ${innerOrderDir}(?releaseDate)`;
 
-  const outerOptionalLines = simplified
+  // Use UNION inside a single OPTIONAL so multi-valued metadata does not create a Cartesian product
+  const outerUnionBranches = simplified
     ? [
-        'OPTIONAL { ?film wdt:P345 ?imdbId . }',
-        'OPTIONAL { ?film wdt:P4947 ?tmdbId . }',
-        'OPTIONAL { ?film wdt:P2047 ?duration . }',
+        '{ ?film wdt:P345 ?imdbId . }',
+        'UNION { ?film wdt:P4947 ?tmdbId . }',
+        ...(includeInnerDuration ? [] : ['UNION { ?film wdt:P2047 ?duration . }']),
       ]
     : [
-        ...(durationRange || filters.sortBy === 'durationMinutes'
-          ? []
-          : ['OPTIONAL { ?film wdt:P2047 ?duration . }']),
-        'OPTIONAL { ?film wdt:P136 ?genre . }',
-        'OPTIONAL { ?film wdt:P495 ?country . }',
-        'OPTIONAL { ?film wdt:P161 ?actor . }',
-        'OPTIONAL { ?film (wdt:P2629|wdt:P1657) ?ageRating . }',
+        '{ ?film wdt:P345 ?imdbId . }',
+        'UNION { ?film wdt:P4947 ?tmdbId . }',
+        ...(includeInnerDuration ? [] : ['UNION { ?film wdt:P2047 ?duration . }']),
+        'UNION { ?film wdt:P136 ?genre . }',
+        'UNION { ?film wdt:P495 ?country . }',
+        'UNION { ?film wdt:P161 ?actor . }',
+        'UNION { ?film (wdt:P2629|wdt:P1657) ?ageRating . }',
       ];
 
   const selectColumns = simplified
@@ -259,40 +287,52 @@ export function buildFilmDiscoveryQuery(
     'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>',
     'PREFIX wikibase: <http://wikiba.se/ontology#>',
     'PREFIX bd: <http://www.bigdata.com/rdf#>',
+    'PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>',
     '',
-    `SELECT DISTINCT ${selectColumns} WHERE {`,
+    `SELECT ${selectColumns} WHERE {`,
     '  {',
     `    SELECT ${innerSelectVars.join(' ')} WHERE {`,
     ...innerWhere.map((line) => `      ${line}`),
     '    }',
     '    GROUP BY ?film',
-    `    ${innerOrderBy}`,
+    ...(innerOrderBy ? [`    ${innerOrderBy}`] : []),
     `    LIMIT ${limit}`,
     ...(offset > 0 ? [`    OFFSET ${offset}`] : []),
     '  }',
-    ...outerOptionalLines.map((line) => `  ${line}`),
-    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }',
+    '  OPTIONAL {',
+    ...outerUnionBranches.map((line) => `    ${line}`),
+    '  }',
+    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en,mul". }',
     '}',
     outerOrderBy,
   ].join('\n');
 }
 
-export function buildActorSearchQuery(searchTerm: string, limit = 15): string {
+export function buildActorSearchQuery(searchTerm: string, limit = 10): string {
   const cleanTerm = searchTerm.trim();
-  const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 50);
-  const escaped = escapeSparqlLiteral(cleanTerm.toLowerCase());
+  const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 25);
+  const candidateLimit = Math.min(safeLimit * 2, 30);
+  const escaped = escapeSparqlLiteral(cleanTerm);
 
   return [
     'PREFIX wd: <http://www.wikidata.org/entity/>',
     'PREFIX wdt: <http://www.wikidata.org/prop/direct/>',
-    'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>',
+    'PREFIX wikibase: <http://wikiba.se/ontology#>',
+    'PREFIX bd: <http://www.bigdata.com/rdf#>',
+    'PREFIX mwapi: <https://www.mediawiki.org/ontology#API/>',
     '',
     'SELECT DISTINCT ?actor ?actorLabel WHERE {',
+    '  SERVICE wikibase:mwapi {',
+    '    bd:serviceParam wikibase:api "EntitySearch" ;',
+    '                    wikibase:endpoint "www.wikidata.org" ;',
+    `                    mwapi:search "${escaped}" ;`,
+    '                    mwapi:language "en" ;',
+    `                    mwapi:limit "${candidateLimit}" .`,
+    '    ?actor wikibase:apiOutputItem mwapi:item .',
+    '  }',
     '  ?actor wdt:P31 wd:Q5 ;',
-    '         wdt:P106/wdt:P279* wd:Q33999 ;',
-    '         rdfs:label ?actorLabel .',
-    '  FILTER(LANG(?actorLabel) = "en")',
-    `  FILTER(CONTAINS(LCASE(STR(?actorLabel)), "${escaped}"))`,
+    '         wdt:P106/wdt:P279* wd:Q33999 .',
+    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }',
     '}',
     `LIMIT ${safeLimit}`,
   ].join('\n');
