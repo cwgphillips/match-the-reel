@@ -9,6 +9,7 @@ by Rotten Tomatoes and or IMDb score
     - e.g. Q142309365  
 1. [ ] Add language filter with default to be English
 1. [ ] Allow results to be toggled between grid of artwork to more of a tabulated list with mini icons/artwork 
+1. [ ] Improve the display ratio of the film artwork, currently the square format is cropping too much of the image
 
 ## General 
 1. [ ] Optimise the order on the SPARQL queries.
