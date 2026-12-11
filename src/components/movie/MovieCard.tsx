@@ -52,7 +52,7 @@ export default function MovieCard({
       <Link
         to={targetPath}
         state={{ movieSummary: movie }}
-        className="relative block aspect-[2/3] w-full overflow-hidden bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
+        className="relative block aspect-square w-full overflow-hidden bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
       >
         {movie.posterUrl ? (
           <img

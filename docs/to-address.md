@@ -1,7 +1,7 @@
 # List of thigns to address
 
 ## Discover Page
-1. [ ] Place holder film artwork too large, reduce by approximately one third in height
+1. [x] Place holder film artwork too large, reduce by approximately one third in height
 1. [ ] the artwork still isn't pulling images from dbpedia, this should be default/preference 
 1. [ ] Sort & result limit should also allow sorting 
 by Rotten Tomatoes and or IMDb score
