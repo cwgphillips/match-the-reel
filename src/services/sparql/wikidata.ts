@@ -85,6 +85,7 @@ const serialiseFiltersKey = (filters: DiscoveryFilters): string =>
     genres: filters.genres ?? [],
     countries: filters.countries ?? [],
     actors: filters.actors ?? [],
+    languages: filters.languages ?? [],
     streamingServices: filters.streamingServices ?? [],
     ageRatings: filters.ageRatings ?? [],
     releaseYear: filters.releaseYear ?? null,

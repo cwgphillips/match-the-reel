@@ -84,3 +84,23 @@ export const AGE_RATING_OPTIONS: readonly DiscoveryOption[] = [
   { value: 'R', label: 'MPAA R' },
   { value: 'NC-17', label: 'MPAA NC-17' },
 ];
+
+export const FILM_LANGUAGE_OPTIONS: readonly DiscoveryOption[] = [
+  { value: 'Q1860', label: 'English' },
+  { value: 'Q150', label: 'French' },
+  { value: 'Q1321', label: 'Spanish' },
+  { value: 'Q188', label: 'German' },
+  { value: 'Q652', label: 'Italian' },
+  { value: 'Q17473', label: 'Japanese' },
+  { value: 'Q9176', label: 'Korean' },
+  { value: 'Q7850', label: 'Chinese' },
+  { value: 'Q7737', label: 'Russian' },
+  { value: 'Q9027', label: 'Swedish' },
+  { value: 'Q9035', label: 'Danish' },
+  { value: 'Q9051', label: 'Dutch' },
+  { value: 'Q9288', label: 'Hebrew' },
+  { value: 'Q33328', label: 'Portuguese' },
+  { value: 'Q9240', label: 'Indonesian' },
+  { value: 'Q9168', label: 'Persian' },
+  { value: 'Q9072', label: 'Estonian' },
+];

@@ -178,6 +178,7 @@ export function buildFilmDiscoveryQuery(
   const countries = sanitiseStringList(filters.countries);
   const actors = sanitiseStringList(filters.actors);
   const ageRatings = sanitiseStringList(filters.ageRatings);
+  const languages = sanitiseStringList(filters.languages);
 
   const releaseYearRange = normaliseNumericRange(filters.releaseYear);
   const durationRange = normaliseNumericRange(filters.durationMinutes);
@@ -192,6 +193,7 @@ export function buildFilmDiscoveryQuery(
   const hasSelectiveFilter =
     actors.length > 0 ||
     ageRatings.length > 0 ||
+    languages.length > 0 ||
     durationRange !== undefined ||
     hasReleaseYearSpan ||
     (genres.length > 0 && (countries.length > 0 || releaseYearRange !== undefined)) ||
@@ -215,6 +217,14 @@ export function buildFilmDiscoveryQuery(
   innerWhere.push(...buildEntityOrLabelClause('countryFilter', 'wdt:P495', countries, 2));
   innerWhere.push(...buildEntityOrLabelClause('actorFilter', 'wdt:P161', actors, 3));
   innerWhere.push(...buildAgeRatingClause(ageRatings));
+  innerWhere.push(
+    ...buildEntityOrLabelClause(
+      'languageFilter',
+      '(wdt:P364|wdt:P407)',
+      languages,
+      4
+    )
+  );
 
   if (releaseYearRange) {
     const conditions: string[] = [];

@@ -29,6 +29,7 @@ import {
   AGE_RATING_OPTIONS,
   FILM_COUNTRY_OPTIONS,
   FILM_GENRE_OPTIONS,
+  FILM_LANGUAGE_OPTIONS,
   STREAMING_PROVIDERS,
 } from '../utils/constants';
 
@@ -44,6 +45,7 @@ const createDefaultFilters = (
   genres: [],
   countries: [],
   actors: [],
+  languages: ['Q1860'],
   streamingServices: [...preferredStreamingServices],
   ageRatings: [],
   releaseYear: {},
@@ -469,6 +471,18 @@ export default function Discover() {
             }
             placeholder="Any age rating"
             searchPlaceholder="Filter age ratings..."
+          />
+
+          <MultiSelect
+            id="discover-languages"
+            label="Language"
+            options={FILM_LANGUAGE_OPTIONS}
+            selectedValues={filters.languages ?? []}
+            onChange={(languages) =>
+              setFilters((prev) => ({ ...prev, languages }))
+            }
+            placeholder="Any language"
+            searchPlaceholder="Filter languages..."
           />
 
           <div className="space-y-1.5">

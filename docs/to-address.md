@@ -7,12 +7,13 @@
 by Rotten Tomatoes and or IMDb score
 1. [x] Some film names still appearing as IDs
     - e.g. Q142309365  
-1. [ ] Add language filter with default to be English
+1. [x] Add language filter with default to be English
 1. [ ] Allow results to be toggled between grid of artwork to more of a tabulated list with mini icons/artwork 
 1. [x] Improve the display ratio of the film artwork, currently the square format is cropping too much of the image
 
 ## General 
+1. [ ] Can we register users using the social/google/outlook account and store their lists and preferences remotely
 1. [ ] Optimise the order on the SPARQL queries.
 1. [ ] Can we remove the need for external sites requiring API keys
-1. [ ] Can we register users using the social/google/outlook account and store their lists and preferences remotely
 1. [x] Investigate the benefit of adding a dedicated DBpedia service (e.g. for richer artwork or metadata not present in Wikidata)
+1. WHen you click back, the filters and results have cleared, it'd be nice if you cna just go back to the point from which you came.

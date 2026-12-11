@@ -100,6 +100,7 @@ export interface DiscoveryFilters {
   durationMinutes?: NumericRange;
   rottenTomatoesScore?: NumericRange;
   imdbScore?: NumericRange;
+  languages?: string[];
   limit?: number;
   offset?: number;
   sortBy?: FilmSortField;
