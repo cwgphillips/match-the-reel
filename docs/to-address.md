@@ -2,7 +2,7 @@
 
 ## Discover Page
 1. [x] Place holder film artwork too large, reduce by approximately one third in height
-1. [ ] the artwork still isn't pulling images from dbpedia, this should be default/preference 
+1. [x] the artwork still isn't pulling images from Wikidata (previously mistakenly identified as DBpedia), this should be default/preference 
 1. [ ] Sort & result limit should also allow sorting 
 by Rotten Tomatoes and or IMDb score
 1. [ ] Some film names still appearing as IDs
@@ -14,3 +14,4 @@ by Rotten Tomatoes and or IMDb score
 1. [ ] Optimise the order on the SPARQL queries.
 1. [ ] Can we remove the need for external sites requiring API keys
 1. [ ] Can we register users using the social/google/outlook account and store their lists and preferences remotely
+1. [x] Investigate the benefit of adding a dedicated DBpedia service (e.g. for richer artwork or metadata not present in Wikidata)

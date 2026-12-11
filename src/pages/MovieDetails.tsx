@@ -81,6 +81,15 @@ const MovieDetails: React.FC = () => {
           const tmdbResult = await getTmdbMovieDetails(tmdbId);
           if (tmdbResult.ok) {
             movieData = tmdbResult.data;
+
+            // Priority logic for artwork
+            if (
+              preferences.preferDbpediaArtwork &&
+              movieSummary?.posterUrl &&
+              movieData
+            ) {
+              movieData.posterUrl = movieSummary.posterUrl;
+            }
           }
         }
 
@@ -248,6 +257,7 @@ const MovieDetails: React.FC = () => {
               <img
                 src={movie.posterUrl}
                 alt={movie.title}
+                referrerPolicy="no-referrer"
                 className="w-full aspect-square object-cover rounded-xl shadow-lg border border-slate-200"
               />
             ) : (

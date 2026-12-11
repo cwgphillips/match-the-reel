@@ -22,6 +22,7 @@ describe('useAppStore', () => {
     expect(state.preferences).toEqual({
       country: 'GB',
       streamingServices: [],
+      preferDbpediaArtwork: true,
     });
     expect(state.myList).toEqual([]);
     expect(state.cachedActors).toEqual([]);
@@ -72,6 +73,7 @@ describe('useAppStore', () => {
     expect(useAppStore.getState().preferences).toEqual({
       country: 'US',
       streamingServices: ['netflix', 'bbc_iplayer'],
+      preferDbpediaArtwork: true,
     });
 
     useAppStore.getState().toggleStreamingService('bbc_iplayer');
@@ -86,6 +88,7 @@ describe('useAppStore', () => {
     expect(useAppStore.getState().preferences).toEqual({
       country: 'GB',
       streamingServices: [],
+      preferDbpediaArtwork: true,
     });
   });
 

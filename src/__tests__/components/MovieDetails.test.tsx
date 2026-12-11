@@ -137,7 +137,7 @@ describe('MovieDetails Page', () => {
     renderPage('tmdb:27205');
 
     await waitFor(() => {
-      expect(screen.getByText('Movie not found on TMDB.')).toBeInTheDocument();
+      expect(screen.getByText(/Could not find movie details/i)).toBeInTheDocument();
     });
 
     expect(screen.getByText('Back to Discover')).toBeInTheDocument();

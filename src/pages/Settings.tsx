@@ -77,6 +77,8 @@ export default function Settings() {
   const [draftCountry, setDraftCountry] = useState<CountryCode>(
     storedPreferences.country
   );
+  const [draftPreferDbpediaArtwork, setDraftPreferDbpediaArtwork] =
+    useState<boolean>(storedPreferences.preferDbpediaArtwork);
   const [draftServices, setDraftServices] = useState<string[]>(
     storedPreferences.streamingServices
   );
@@ -90,6 +92,7 @@ export default function Settings() {
 
   useEffect(() => {
     setDraftCountry(storedPreferences.country);
+    setDraftPreferDbpediaArtwork(storedPreferences.preferDbpediaArtwork);
     setDraftServices(storedPreferences.streamingServices);
   }, [storedPreferences]);
 
@@ -128,6 +131,7 @@ export default function Settings() {
 
     setApiKeys(trimmedKeys);
     setCountry(draftCountry);
+    useAppStore.getState().setPreferDbpediaArtwork(draftPreferDbpediaArtwork);
     setStreamingServices(draftServices);
     setDraftApiKeys(trimmedKeys);
     setStatusMessage('Settings saved locally to your browser.');
@@ -138,6 +142,7 @@ export default function Settings() {
     resetPreferences();
     setDraftApiKeys({ ...DEFAULT_API_KEYS });
     setDraftCountry(DEFAULT_PREFERENCES.country);
+    setDraftPreferDbpediaArtwork(DEFAULT_PREFERENCES.preferDbpediaArtwork);
     setDraftServices([...DEFAULT_PREFERENCES.streamingServices]);
     setVisibleKeys(INITIAL_VISIBILITY);
     setStatusMessage('Settings reset to defaults.');
@@ -247,32 +252,66 @@ export default function Settings() {
             <span>Location & Streaming Preferences</span>
           </legend>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="country-select"
-              className="block text-sm font-medium text-slate-800"
-            >
-              Region / Country
-            </label>
-            <select
-              id="country-select"
-              name="country"
-              value={draftCountry}
-              onChange={(event) => {
-                setStatusMessage(null);
-                setDraftCountry(event.target.value as CountryCode);
-              }}
-              className="block w-full sm:max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-            >
-              {COUNTRY_OPTIONS.map((option) => (
-                <option key={option.code} value={option.code}>
-                  {option.name}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-slate-500">
-              Used to localise streaming availability results.
-            </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="country-select"
+                className="block text-sm font-medium text-slate-800"
+              >
+                Region / Country
+              </label>
+              <select
+                id="country-select"
+                name="country"
+                value={draftCountry}
+                onChange={(event) => {
+                  setStatusMessage(null);
+                  setDraftCountry(event.target.value as CountryCode);
+                }}
+                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              >
+                {COUNTRY_OPTIONS.map((option) => (
+                  <option key={option.code} value={option.code}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-slate-500">
+                Used to localise streaming availability results.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="prefer-dbpedia-artwork"
+                className="block text-sm font-medium text-slate-800"
+              >
+                Artwork Preference
+              </label>
+              <label
+                htmlFor="prefer-dbpedia-artwork"
+                className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-sm cursor-pointer transition-colors h-[42px] ${
+                  draftPreferDbpediaArtwork
+                    ? 'border-blue-500 bg-blue-50 text-slate-900 font-medium'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <input
+                  id="prefer-dbpedia-artwork"
+                  type="checkbox"
+                  checked={draftPreferDbpediaArtwork}
+                  onChange={(e) => {
+                    setStatusMessage(null);
+                    setDraftPreferDbpediaArtwork(e.target.checked);
+                  }}
+                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span>Prefer DBpedia Artwork</span>
+              </label>
+              <p className="text-xs text-slate-500">
+                When enabled, pulls posters from DBpedia (useful if you don't have a TMDB key).
+              </p>
+            </div>
           </div>
 
           <div className="space-y-3">

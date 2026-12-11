@@ -8,6 +8,8 @@ import {
   buildActorSearchQuery,
   buildFilmDiscoveryQuery,
 } from '../../utils/queryBuilder';
+import { useAppStore } from '../../store/useAppStore';
+import { getDbpediaThumbnails } from './dbpedia';
 import {
   RateLimiter,
   TtlCache,
@@ -42,6 +44,20 @@ export const extractWikidataId = (uriOrId?: string): string | undefined => {
   }
   const match = uriOrId.trim().match(/(Q\d+)$/);
   return match ? match[1] : undefined;
+};
+
+/**
+ * Safely upgrades HTTP Wikimedia image URLs to HTTPS and routes
+ * through en.wikipedia.org to allow fair-use posters to resolve.
+ */
+export const secureWikimediaImageUrl = (rawUrl?: string): string | undefined => {
+  if (!rawUrl) {
+    return undefined;
+  }
+  return rawUrl
+    .trim()
+    .replace(/^http:\/\//i, 'https://')
+    .replace('commons.wikimedia.org', 'en.wikipedia.org');
 };
 
 const parseReleaseYear = (rawDate?: string): number | undefined => {
@@ -98,6 +114,8 @@ export function normaliseWikidataBindings(
     durationMinutes?: number;
     imdbId?: string;
     tmdbId?: number;
+    posterUrl?: string;
+    wikipediaTitle?: string;
     genres: Set<string>;
     countries: Set<string>;
     actors: Set<string>;
@@ -128,9 +146,14 @@ export function normaliseWikidataBindings(
         releaseDate,
         releaseYear,
         durationMinutes:
-          durationMinutes !== undefined ? Math.round(durationMinutes) : undefined,
+          durationMinutes !== undefined
+            ? Math.round(durationMinutes)
+            : undefined,
         imdbId: row.imdbId?.value?.trim() || undefined,
-        tmdbId: tmdbIdParsed !== undefined ? Math.trunc(tmdbIdParsed) : undefined,
+        tmdbId:
+          tmdbIdParsed !== undefined ? Math.trunc(tmdbIdParsed) : undefined,
+        posterUrl: secureWikimediaImageUrl(row.image?.value),
+        wikipediaTitle: row.wikipediaTitle?.value || undefined,
         genres: new Set<string>(),
         countries: new Set<string>(),
         actors: new Set<string>(),
@@ -146,6 +169,12 @@ export function normaliseWikidataBindings(
         if (tmdbIdParsed !== undefined) {
           entry.tmdbId = Math.trunc(tmdbIdParsed);
         }
+      }
+      if (!entry.posterUrl && row.image?.value) {
+        entry.posterUrl = secureWikimediaImageUrl(row.image.value);
+      }
+      if (!entry.wikipediaTitle && row.wikipediaTitle?.value) {
+        entry.wikipediaTitle = row.wikipediaTitle.value;
       }
       if (entry.durationMinutes === undefined) {
         const duration = parseNumericValue(row.duration?.value);
@@ -191,6 +220,8 @@ export function normaliseWikidataBindings(
     releaseYear: item.releaseYear,
     releaseDate: item.releaseDate,
     durationMinutes: item.durationMinutes,
+    posterUrl: item.posterUrl,
+    wikipediaTitle: item.wikipediaTitle,
     genres: Array.from(item.genres),
     countries: Array.from(item.countries),
     actors: Array.from(item.actors),
@@ -308,10 +339,29 @@ export async function discoverFilms(
   );
 
   if (!('error' in primaryResponse)) {
-    const movies = sortMovieSummaries(
+    let movies = sortMovieSummaries(
       normaliseWikidataBindings(primaryResponse.data),
       filters
     );
+
+    // Fetch DBpedia thumbnails if movies are found and preference is enabled
+    const preferDbpedia = useAppStore.getState().preferences.preferDbpediaArtwork;
+    if (movies.length > 0 && preferDbpedia) {
+      const qids = movies.map((m) => m.wikidataId).filter((id): id is string => !!id);
+      const dbpediaThumbs = await getDbpediaThumbnails(qids, { signal: options.signal });
+      
+      movies = movies.map((movie) => {
+        const dbpediaThumb = movie.wikidataId ? dbpediaThumbs.get(movie.wikidataId) : undefined;
+        if (dbpediaThumb) {
+          return {
+            ...movie,
+            posterUrl: dbpediaThumb,
+          };
+        }
+        return movie;
+      });
+    }
+
     filmCache.set(cacheKey, movies);
     return {
       ok: true,
@@ -337,10 +387,29 @@ export async function discoverFilms(
     );
 
     if (!('error' in fallbackResponse)) {
-      const movies = sortMovieSummaries(
+      let movies = sortMovieSummaries(
         normaliseWikidataBindings(fallbackResponse.data),
         filters
       );
+
+      // Fetch DBpedia thumbnails for fallback results if preference is enabled
+      const preferDbpedia = useAppStore.getState().preferences.preferDbpediaArtwork;
+      if (movies.length > 0 && preferDbpedia) {
+        const qids = movies.map((m) => m.wikidataId).filter((id): id is string => !!id);
+        const dbpediaThumbs = await getDbpediaThumbnails(qids, { signal: options.signal });
+        
+        movies = movies.map((movie) => {
+          const dbpediaThumb = movie.wikidataId ? dbpediaThumbs.get(movie.wikidataId) : undefined;
+          if (dbpediaThumb) {
+            return {
+              ...movie,
+              posterUrl: dbpediaThumb,
+            };
+          }
+          return movie;
+        });
+      }
+
       filmCache.set(cacheKey, movies);
       return {
         ok: true,
@@ -436,7 +505,7 @@ export async function searchActors(
   };
 }
 
-export async function getWikidataMovieDetails(
+async function fetchWikidataMovieDetailsOnly(
   wikidataId: string,
   options: WikidataRequestOptions = {}
 ): Promise<ServiceResult<{ posterUrl?: string; overview?: string }>> {
@@ -481,12 +550,42 @@ export async function getWikidataMovieDetails(
   return {
     ok: true,
     data: {
-      posterUrl: binding?.image?.value || undefined,
+      posterUrl: secureWikimediaImageUrl(binding?.image?.value),
       overview: binding?.description?.value || undefined,
     },
     cached: false,
     source: 'wikidata',
   };
+}
+
+export async function getWikidataMovieDetails(
+  wikidataId: string,
+  options: WikidataRequestOptions = {}
+): Promise<ServiceResult<{ posterUrl?: string; overview?: string }>> {
+  const preferDbpedia = useAppStore.getState().preferences.preferDbpediaArtwork;
+  if (preferDbpedia) {
+    const dbpediaThumbs = await getDbpediaThumbnails([wikidataId], {
+      signal: options.signal,
+    });
+    if (dbpediaThumbs.has(wikidataId)) {
+      const thumb = dbpediaThumbs.get(wikidataId);
+      const wikidataResult = await fetchWikidataMovieDetailsOnly(
+        wikidataId,
+        options
+      );
+      if (wikidataResult.ok) {
+        return {
+          ...wikidataResult,
+          data: {
+            ...wikidataResult.data,
+            posterUrl: thumb,
+          },
+        };
+      }
+    }
+  }
+
+  return fetchWikidataMovieDetailsOnly(wikidataId, options);
 }
 
 export function clearWikidataCache(): void {

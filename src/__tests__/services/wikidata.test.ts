@@ -6,6 +6,7 @@ import {
   normaliseWikidataBindings,
   searchActors,
 } from '../../services/sparql/wikidata';
+import * as dbpediaService from '../../services/sparql/dbpedia';
 import type { SparqlJsonResponse, WikidataFilmBinding } from '../../types/api';
 
 const makeJsonResponse = (data: unknown, status = 200): Response =>
@@ -20,6 +21,7 @@ describe('wikidata service', () => {
   beforeEach(() => {
     clearWikidataCache();
     vi.restoreAllMocks();
+    vi.spyOn(dbpediaService, 'getDbpediaThumbnails').mockResolvedValue(new Map());
   });
 
   it('extracts QIDs cleanly from Wikidata entity URIs', () => {

@@ -53,7 +53,8 @@ describe('Discover', () => {
       ...createInitialState(),
       preferences: {
         country: 'GB',
-        streamingServices: ['bbc_iplayer'],
+        streamingServices: [],
+        preferDbpediaArtwork: true,
       },
     });
 
@@ -197,9 +198,10 @@ describe('Discover', () => {
     useAppStore.setState({
       ...createInitialState(),
       preferences: {
-        country: 'GB',
-        streamingServices: ['mubi'],
-      },
+          country: 'GB',
+          streamingServices: ['mubi'],
+          preferDbpediaArtwork: true,
+        },
     });
 
     mockedDiscoverFilms.mockResolvedValueOnce({

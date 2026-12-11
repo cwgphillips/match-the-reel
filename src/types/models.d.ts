@@ -21,6 +21,7 @@ export interface StreamingProviderOption {
 export interface UserPreferences {
   country: CountryCode;
   streamingServices: string[];
+  preferDbpediaArtwork: boolean;
 }
 
 export interface SavedMovie {
@@ -66,6 +67,7 @@ export interface AppStoreActions {
   setCountry: (country: CountryCode) => void;
   setStreamingServices: (services: string[]) => void;
   toggleStreamingService: (serviceId: string) => void;
+  setPreferDbpediaArtwork: (prefer: boolean) => void;
   addToMyList: (movie: Omit<SavedMovie, 'addedAt'>) => void;
   removeFromMyList: (id: string) => void;
   upsertCachedActors: (actors: CachedActorInput[]) => void;

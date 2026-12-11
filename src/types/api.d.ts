@@ -27,6 +27,8 @@ export type WikidataFilmBinding = {
   duration?: SparqlBindingValue;
   imdbId?: SparqlBindingValue;
   tmdbId?: SparqlBindingValue;
+  image?: SparqlBindingValue;
+  wikipediaTitle?: SparqlBindingValue;
   genreLabel?: SparqlBindingValue;
   countryLabel?: SparqlBindingValue;
   actorLabel?: SparqlBindingValue;

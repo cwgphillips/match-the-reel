@@ -58,10 +58,11 @@ describe('Settings Page', () => {
       omdb: 'omdb-42',
       justWatch: '',
     });
-    expect(state.preferences).toEqual({
-      country: 'US',
-      streamingServices: ['netflix', 'bbc_iplayer'],
-    });
+      expect(state.preferences).toEqual({
+        country: 'US',
+        streamingServices: ['netflix', 'bbc_iplayer'],
+        preferDbpediaArtwork: true,
+      });
   });
 
   it('resets API keys and preferences to defaults', () => {
@@ -74,6 +75,7 @@ describe('Settings Page', () => {
       preferences: {
         country: 'DE',
         streamingServices: ['mubi'],
+        preferDbpediaArtwork: true,
       },
       myList: [],
     });
@@ -92,9 +94,10 @@ describe('Settings Page', () => {
       omdb: '',
       justWatch: '',
     });
-    expect(state.preferences).toEqual({
-      country: 'GB',
-      streamingServices: [],
-    });
+      expect(state.preferences).toEqual({
+        country: 'GB',
+        streamingServices: [],
+        preferDbpediaArtwork: true,
+      });
   });
 });

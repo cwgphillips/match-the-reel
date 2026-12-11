@@ -30,15 +30,14 @@ describe('App Routing', () => {
 
   it('renders the Movie Details page with route id parameter on /movie/:id', () => {
     render(
-      <MemoryRouter initialEntries={['/movie/Q550']}>
+      <MemoryRouter initialEntries={[{ pathname: '/movie/Q550', state: { movieSummary: { id: 'Q550', wikidataId: 'Q550', title: 'Fight Club', releaseYear: 1999, genres: [], countries: [], actors: [] } } }]}>
         <AppRoutes />
       </MemoryRouter>
     );
 
     expect(
-      screen.getByRole('heading', { name: /Movie Details/i })
+      screen.getByRole('heading', { name: /Fight Club/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/Q550/i)).toBeInTheDocument();
   });
 
   it('renders the My List page on /my-list', () => {
