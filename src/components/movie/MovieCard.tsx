@@ -30,7 +30,18 @@ export default function MovieCard({
   streamingBadges = [],
   detailsPath,
 }: MovieCardProps) {
-  const targetPath = detailsPath ?? `/movie/${encodeURIComponent(movie.id)}`;
+  const getIdentifier = () => {
+    if (movie.tmdbId) {
+      return `tmdb:${movie.tmdbId}`;
+    }
+    if (movie.imdbId) {
+      return `imdb:${movie.imdbId}`;
+    }
+    return movie.id;
+  };
+
+  const targetPath =
+    detailsPath ?? `/movie/${encodeURIComponent(getIdentifier())}`;
   const durationLabel = formatDuration(movie.durationMinutes);
   const visibleGenres = movie.genres.slice(0, 3);
   const extraGenresCount = Math.max(0, movie.genres.length - visibleGenres.length);
@@ -40,6 +51,7 @@ export default function MovieCard({
     <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
       <Link
         to={targetPath}
+        state={{ movieSummary: movie }}
         className="relative block aspect-[2/3] w-full overflow-hidden bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
       >
         {movie.posterUrl ? (
@@ -81,6 +93,7 @@ export default function MovieCard({
             <h3 className="text-base font-semibold leading-snug text-slate-900">
               <Link
                 to={targetPath}
+                state={{ movieSummary: movie }}
                 className="hover:text-indigo-600 focus:outline-none focus-visible:underline"
               >
                 {movie.title}
@@ -147,6 +160,7 @@ export default function MovieCard({
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <Link
             to={targetPath}
+            state={{ movieSummary: movie }}
             className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-1 py-0.5"
           >
             View details

@@ -396,18 +396,19 @@ export async function getTmdbMovieDetails(
   };
 }
 
-export async function findTmdbMovieByImdbId(
-  imdbId: string,
+export async function findTmdbMovieByExternalId(
+  externalId: string,
+  source: 'imdb_id' | 'wikidata_id',
   options: TmdbRequestOptions = {}
 ): Promise<ServiceResult<MovieSummary | null>> {
-  const cleanImdbId = imdbId.trim();
-  if (!/^tt\d+$/i.test(cleanImdbId)) {
+  const cleanId = externalId.trim();
+  if (!cleanId) {
     return {
       ok: false,
       error: createServiceError(
         'tmdb',
         'INVALID_INPUT',
-        'IMDb ID must be in the format tt1234567.'
+        'External ID must not be empty.'
       ),
     };
   }
@@ -424,7 +425,7 @@ export async function findTmdbMovieByImdbId(
     };
   }
 
-  const cacheKey = `find:${cleanImdbId.toLowerCase()}`;
+  const cacheKey = `find:${source}:${cleanId.toLowerCase()}`;
   if (!options.bypassCache) {
     const cached = findCache.get(cacheKey);
     if (cached !== undefined) {
@@ -438,9 +439,9 @@ export async function findTmdbMovieByImdbId(
   }
 
   const { url, headers } = buildTmdbRequest(
-    `/find/${encodeURIComponent(cleanImdbId)}`,
+    `/find/${encodeURIComponent(cleanId)}`,
     apiKey,
-    { external_source: 'imdb_id' },
+    { external_source: source },
     options.baseUrl
   );
 
@@ -465,7 +466,8 @@ export async function findTmdbMovieByImdbId(
   const summary = firstMatch
     ? {
         ...normaliseTmdbSummary(firstMatch),
-        imdbId: cleanImdbId,
+        imdbId: source === 'imdb_id' ? cleanId : undefined,
+        wikidataId: source === 'wikidata_id' ? cleanId : undefined,
       }
     : null;
 
@@ -476,6 +478,24 @@ export async function findTmdbMovieByImdbId(
     cached: false,
     source: 'tmdb',
   };
+}
+
+export async function findTmdbMovieByImdbId(
+  imdbId: string,
+  options: TmdbRequestOptions = {}
+): Promise<ServiceResult<MovieSummary | null>> {
+  const cleanImdbId = imdbId.trim();
+  if (!/^tt\d+$/i.test(cleanImdbId)) {
+    return {
+      ok: false,
+      error: createServiceError(
+        'tmdb',
+        'INVALID_INPUT',
+        'IMDb ID must be in the format tt1234567.'
+      ),
+    };
+  }
+  return findTmdbMovieByExternalId(cleanImdbId, 'imdb_id', options);
 }
 
 export async function searchTmdbMovies(

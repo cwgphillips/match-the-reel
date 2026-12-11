@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
-import { getTmdbMovieDetails } from '../services/rest/tmdb';
+import { getTmdbMovieDetails, findTmdbMovieByExternalId } from '../services/rest/tmdb';
 import { getOmdbMovieByImdbId } from '../services/rest/omdb';
 import { getStreamingAvailability } from '../services/rest/justwatch';
-import type { MovieDetails as MovieDetailsType, ServiceError } from '../types/models';
+import type { MovieDetails as MovieDetailsType, MovieSummary, ServiceError } from '../types/models';
 import TrailerPlayer from '../components/movie/TrailerPlayer';
+import { Film } from 'lucide-react';
 
 const MovieDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
+  const movieSummary = location.state?.movieSummary as MovieSummary | undefined;
   const { apiKeys, preferences, myList, addToMyList, removeFromMyList } = useAppStore();
   
   const [movie, setMovie] = useState<MovieDetailsType | null>(null);
@@ -31,82 +34,134 @@ const MovieDetails: React.FC = () => {
       try {
         let tmdbId: number | undefined;
         let imdbId: string | undefined;
+        let wikidataId: string | undefined;
 
         if (id.startsWith('tmdb:')) {
           tmdbId = parseInt(id.replace('tmdb:', ''), 10);
         } else if (id.startsWith('imdb:')) {
           imdbId = id.replace('imdb:', '');
+        } else if (id.startsWith('wikidata:')) {
+          wikidataId = id.replace('wikidata:', '');
         } else {
-          // Fallback if no prefix, assume TMDB if numeric
+          // Fallback if no prefix
           if (/^\d+$/.test(id)) {
             tmdbId = parseInt(id, 10);
           } else if (/^tt\d+$/i.test(id)) {
             imdbId = id;
+          } else if (/^Q\d+$/.test(id)) {
+            wikidataId = id;
           }
         }
 
-        if (!tmdbId && !imdbId) {
+        if (!tmdbId && !imdbId && !wikidataId) {
           setError('Invalid film identifier format.');
           setLoading(false);
           return;
         }
 
-        // 1. Fetch TMDB Details (Base Metadata)
-        // If we only have IMDb ID, we'd need a find call first, but for this stage 
-        // we'll assume we can get TMDB ID or we'll enhance getTmdbMovieDetails to handle IMDb if needed.
-        // Actually, the services we have expect tmdbId for TMDB and imdbId for OMDb.
-        
+        // 1. Resolve TMDB ID if we only have an external identifier and have a key
+        if (!tmdbId && apiKeys.tmdb) {
+          if (imdbId) {
+            const findResult = await findTmdbMovieByExternalId(imdbId, 'imdb_id');
+            if (findResult.ok && findResult.data?.tmdbId) {
+              tmdbId = findResult.data.tmdbId;
+            }
+          } else if (wikidataId) {
+            const findResult = await findTmdbMovieByExternalId(wikidataId, 'wikidata_id');
+            if (findResult.ok && findResult.data?.tmdbId) {
+              tmdbId = findResult.data.tmdbId;
+            }
+          }
+        }
+
+        // 2. Fetch TMDB Details (Base Metadata)
         let movieData: MovieDetailsType | null = null;
 
-        if (tmdbId) {
+        if (tmdbId && apiKeys.tmdb) {
           const tmdbResult = await getTmdbMovieDetails(tmdbId);
-          if (tmdbResult.ok === false) {
-            setError(tmdbResult.error.message);
-            setLoading(false);
-            return;
+          if (tmdbResult.ok) {
+            movieData = tmdbResult.data;
           }
-          movieData = tmdbResult.data;
         }
 
-        if (movieData) {
-          // 2. Fetch OMDb Details for extra ratings/awards if IMDb ID exists
-          const targetImdbId = imdbId || movieData.imdbId;
-          if (targetImdbId && apiKeys.omdb) {
-            const omdbResult = await getOmdbMovieByImdbId(targetImdbId);
-            if (omdbResult.ok) {
-              const omdbData = omdbResult.data;
-              // Merge OMDb data
-              movieData = {
-                ...movieData,
-                ratings: [...movieData.ratings, ...(omdbData.ratings || [])].filter(
-                  (v, i, a) => a.findIndex((t) => t.source === v.source) === i
-                ),
-                awards: omdbData.awards || movieData.awards,
-                boxOffice: omdbData.boxOffice || movieData.boxOffice,
-                rottenTomatoesScore: omdbData.rottenTomatoesScore || movieData.rottenTomatoesScore,
-              };
-            }
-          }
-
-          // 3. Fetch Streaming Availability
-          if (apiKeys.justWatch || apiKeys.tmdb) {
-            const streamingResult = await getStreamingAvailability({
-              movieId: movieData.id,
-              tmdbId: movieData.tmdbId,
-              imdbId: movieData.imdbId,
-              title: movieData.title,
-              country: preferences.country,
-            });
-
-            if (streamingResult.ok) {
-              movieData.streaming = streamingResult.data;
-            }
-          }
-
-          setMovie(movieData);
-        } else {
-          setError('Could not find movie details.');
+        // 3. Fallback to passed movieSummary if TMDB fails or is skipped
+        if (!movieData && movieSummary) {
+          movieData = {
+            id: movieSummary.id,
+            tmdbId: movieSummary.tmdbId,
+            imdbId: movieSummary.imdbId,
+            wikidataId: movieSummary.wikidataId,
+            title: movieSummary.title,
+            releaseYear: movieSummary.releaseYear,
+            releaseDate: movieSummary.releaseDate,
+            durationMinutes: movieSummary.durationMinutes,
+            genres: movieSummary.genres,
+            countries: movieSummary.countries,
+            actors: movieSummary.actors,
+            posterUrl: movieSummary.posterUrl,
+            ageRating: movieSummary.ageRating,
+            overview: 'Detailed overview is only available with a TMDB API key.',
+            cast: movieSummary.actors.map((name, index) => ({
+              id: `actor-${index}`,
+              name,
+              order: index,
+            })),
+            ratings: typeof movieSummary.imdbScore === 'number' ? [
+              {
+                source: 'imdb',
+                value: `${movieSummary.imdbScore}/10`,
+                normalisedScore: Math.round(movieSummary.imdbScore * 10),
+              },
+            ] : [],
+            trailers: [],
+          };
         }
+
+        if (!movieData) {
+          if (!apiKeys.tmdb) {
+            setError('TMDB API key is missing and no fallback data was found. Add your key in Settings.');
+          } else {
+            setError('Could not find movie details and no fallback data was available.');
+          }
+          setLoading(false);
+          return;
+        }
+
+        // 4. Fetch OMDb Details for extra ratings/awards if IMDb ID exists
+        const targetImdbId = imdbId || movieData.imdbId;
+        if (targetImdbId && apiKeys.omdb) {
+          const omdbResult = await getOmdbMovieByImdbId(targetImdbId);
+          if (omdbResult.ok) {
+            const omdbData = omdbResult.data;
+            // Merge OMDb data
+            movieData = {
+              ...movieData,
+              ratings: [...movieData.ratings, ...(omdbData.ratings || [])].filter(
+                (v, i, a) => a.findIndex((t) => t.source === v.source) === i
+              ),
+              awards: omdbData.awards || movieData.awards,
+              boxOffice: omdbData.boxOffice || movieData.boxOffice,
+              rottenTomatoesScore: omdbData.rottenTomatoesScore || movieData.rottenTomatoesScore,
+            };
+          }
+        }
+
+        // 5. Fetch Streaming Availability
+        if (apiKeys.justWatch || apiKeys.tmdb) {
+          const streamingResult = await getStreamingAvailability({
+            movieId: movieData.id,
+            tmdbId: movieData.tmdbId,
+            imdbId: movieData.imdbId,
+            title: movieData.title,
+            country: preferences.country,
+          });
+
+          if (streamingResult.ok) {
+            movieData.streaming = streamingResult.data;
+          }
+        }
+
+        setMovie(movieData);
       } catch (err) {
         setError('An unexpected error occurred while fetching movie details.');
         console.error(err);
@@ -116,7 +171,7 @@ const MovieDetails: React.FC = () => {
     };
 
     fetchMovieData();
-  }, [id, apiKeys.omdb, apiKeys.justWatch, apiKeys.tmdb, preferences.country]);
+  }, [id, apiKeys.omdb, apiKeys.justWatch, apiKeys.tmdb, preferences.country, movieSummary]);
 
   const handleToggleMyList = () => {
     if (!movie) return;
@@ -190,11 +245,18 @@ const MovieDetails: React.FC = () => {
         {/* Left Column: Poster & Actions */}
         <div className="lg:col-span-1 space-y-6">
           <div className="relative group">
-            <img
-              src={movie.posterUrl || '/placeholder-poster.png'}
-              alt={movie.title}
-              className="w-full rounded-xl shadow-lg border border-slate-200"
-            />
+            {movie.posterUrl ? (
+              <img
+                src={movie.posterUrl}
+                alt={movie.title}
+                className="w-full rounded-xl shadow-lg border border-slate-200"
+              />
+            ) : (
+              <div className="aspect-[2/3] w-full rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-200 shadow-lg flex flex-col items-center justify-center gap-4 p-8 text-center">
+                <Film className="w-16 h-16 text-slate-400" />
+                <span className="text-slate-600 font-medium">{movie.title}</span>
+              </div>
+            )}
             {movie.ageRating && (
               <span className="absolute top-4 right-4 bg-black/70 text-white px-2 py-1 rounded text-sm font-bold backdrop-blur-sm">
                 {movie.ageRating}

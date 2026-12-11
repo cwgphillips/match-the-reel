@@ -436,6 +436,59 @@ export async function searchActors(
   };
 }
 
+export async function getWikidataMovieDetails(
+  wikidataId: string,
+  options: WikidataRequestOptions = {}
+): Promise<ServiceResult<{ posterUrl?: string; overview?: string }>> {
+  if (!wikidataId || !/^Q\d+$/.test(wikidataId)) {
+    return {
+      ok: false,
+      error: createServiceError(
+        'wikidata',
+        'INVALID_INPUT',
+        'A valid Wikidata Q-identifier is required.'
+      ),
+    };
+  }
+
+  const query = `
+    PREFIX wd: <http://www.wikidata.org/entity/>
+    PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+    PREFIX schema: <http://schema.org/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?image ?description WHERE {
+      BIND(wd:${wikidataId} AS ?film)
+      OPTIONAL { ?film wdt:P18 ?image . }
+      OPTIONAL {
+        ?film schema:description ?description .
+        FILTER(LANG(?description) = "en")
+      }
+    }
+    LIMIT 1
+  `;
+
+  const response = await executeSparqlQuery<any>(query, options);
+
+  if ('error' in response) {
+    return {
+      ok: false,
+      error: response.error,
+    };
+  }
+
+  const binding = response.data?.results?.bindings?.[0];
+  return {
+    ok: true,
+    data: {
+      posterUrl: binding?.image?.value || undefined,
+      overview: binding?.description?.value || undefined,
+    },
+    cached: false,
+    source: 'wikidata',
+  };
+}
+
 export function clearWikidataCache(): void {
   filmCache.clear();
   actorCache.clear();
