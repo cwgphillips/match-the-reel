@@ -52,3 +52,142 @@ export interface AppStoreActions {
 }
 
 export type AppStore = AppStoreState & AppStoreActions;
+
+export interface NumericRange {
+  min?: number;
+  max?: number;
+}
+
+export type FilmSortField = 'releaseYear' | 'title' | 'durationMinutes';
+export type SortDirection = 'asc' | 'desc';
+
+export interface DiscoveryFilters {
+  genres?: string[];
+  countries?: string[];
+  actors?: string[];
+  streamingServices?: string[];
+  ageRatings?: string[];
+  releaseYear?: NumericRange;
+  durationMinutes?: NumericRange;
+  rottenTomatoesScore?: NumericRange;
+  imdbScore?: NumericRange;
+  limit?: number;
+  offset?: number;
+  sortBy?: FilmSortField;
+  sortDirection?: SortDirection;
+}
+
+export type RatingSource = 'imdb' | 'rotten_tomatoes' | 'metacritic' | 'tmdb';
+
+export interface MovieRating {
+  source: RatingSource;
+  value: string;
+  normalisedScore?: number;
+}
+
+export interface CastMember {
+  id: string;
+  name: string;
+  character?: string;
+  profileUrl?: string;
+  order?: number;
+}
+
+export interface TrailerVideo {
+  id: string;
+  key: string;
+  name: string;
+  site: string;
+  type: string;
+  official: boolean;
+  embedUrl: string;
+}
+
+export type StreamingOfferType = 'flatrate' | 'rent' | 'buy' | 'free' | 'ads';
+
+export interface StreamingOffer {
+  providerId: string;
+  providerName: string;
+  offerType: StreamingOfferType;
+  country: CountryCode;
+  url?: string;
+  logoUrl?: string;
+  price?: number;
+  currency?: string;
+  quality?: string;
+}
+
+export type StreamingSourceName = 'watchmode' | 'tmdb-fallback' | 'none';
+
+export interface StreamingAvailability {
+  movieId: string;
+  country: CountryCode;
+  offers: StreamingOffer[];
+  fetchedAt: string;
+  source: StreamingSourceName;
+}
+
+export interface MovieSummary {
+  id: string;
+  wikidataId?: string;
+  imdbId?: string;
+  tmdbId?: number;
+  title: string;
+  releaseYear?: number;
+  releaseDate?: string;
+  durationMinutes?: number;
+  genres: string[];
+  countries: string[];
+  actors: string[];
+  ageRating?: string;
+  posterUrl?: string;
+  imdbScore?: number;
+  rottenTomatoesScore?: number;
+}
+
+export interface MovieDetails extends MovieSummary {
+  overview?: string;
+  tagline?: string;
+  backdropUrl?: string;
+  director?: string;
+  writers?: string[];
+  cast?: CastMember[];
+  ratings: MovieRating[];
+  trailers: TrailerVideo[];
+  streaming?: StreamingAvailability;
+  awards?: string;
+  boxOffice?: string;
+}
+
+export type ServiceName = 'wikidata' | 'tmdb' | 'omdb' | 'justwatch';
+
+export type ServiceErrorCode =
+  | 'MISSING_API_KEY'
+  | 'INVALID_INPUT'
+  | 'RATE_LIMITED'
+  | 'TIMEOUT'
+  | 'NETWORK_ERROR'
+  | 'HTTP_ERROR'
+  | 'NOT_FOUND'
+  | 'PARSE_ERROR';
+
+export interface ServiceError {
+  code: ServiceErrorCode;
+  message: string;
+  service: ServiceName;
+  status?: number;
+  retryable: boolean;
+}
+
+export type ServiceResult<T> =
+  | {
+      ok: true;
+      data: T;
+      cached: boolean;
+      source: string;
+    }
+  | {
+      ok: false;
+      error: ServiceError;
+      fallbackData?: T;
+    };
