@@ -3,13 +3,13 @@
 ## Discover Page
 1. [x] Place holder film artwork too large, reduce by approximately one third in height
 1. [x] the artwork still isn't pulling images from Wikidata (previously mistakenly identified as DBpedia), this should be default/preference 
-1. [ ] Sort & result limit should also allow sorting 
+1. [x] Sort & result limit should also allow sorting 
 by Rotten Tomatoes and or IMDb score
-1. [ ] Some film names still appearing as IDs
+1. [x] Some film names still appearing as IDs
     - e.g. Q142309365  
 1. [ ] Add language filter with default to be English
 1. [ ] Allow results to be toggled between grid of artwork to more of a tabulated list with mini icons/artwork 
-1. [ ] Improve the display ratio of the film artwork, currently the square format is cropping too much of the image
+1. [x] Improve the display ratio of the film artwork, currently the square format is cropping too much of the image
 
 ## General 
 1. [ ] Optimise the order on the SPARQL queries.

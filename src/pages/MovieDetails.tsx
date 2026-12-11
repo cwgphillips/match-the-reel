@@ -204,7 +204,7 @@ const MovieDetails: React.FC = () => {
         <div className="h-8 bg-slate-200 rounded w-1/3 mb-6"></div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="md:col-span-1">
-            <div className="aspect-square bg-slate-200 rounded-lg mb-4"></div>
+            <div className="aspect-[2/3] bg-slate-200 rounded-lg mb-4"></div>
             <div className="h-10 bg-slate-200 rounded"></div>
           </div>
           <div className="md:col-span-2 space-y-4">
@@ -258,10 +258,10 @@ const MovieDetails: React.FC = () => {
                 src={movie.posterUrl}
                 alt={movie.title}
                 referrerPolicy="no-referrer"
-                className="w-full aspect-square object-cover rounded-xl shadow-lg border border-slate-200"
+                className="w-full aspect-[2/3] object-cover rounded-xl shadow-lg border border-slate-200"
               />
             ) : (
-              <div className="aspect-square w-full rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-200 shadow-lg flex flex-col items-center justify-center gap-4 p-8 text-center">
+              <div className="aspect-[2/3] w-full rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-200 shadow-lg flex flex-col items-center justify-center gap-4 p-8 text-center">
                 <Film className="w-16 h-16 text-slate-400" />
                 <span className="text-slate-600 font-medium">{movie.title}</span>
               </div>

@@ -261,6 +261,7 @@ export function buildFilmDiscoveryQuery(
         'UNION { ?film wdt:P4947 ?tmdbId . }',
         'UNION { ?film wdt:P18 ?image . }',
         'UNION { ?article schema:about ?film ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?wikipediaTitle . }',
+        'UNION { ?film wdt:P1476 ?nativeTitle . }',
         ...(includeInnerDuration ? [] : ['UNION { ?film wdt:P2047 ?duration . }']),
       ]
     : [
@@ -268,6 +269,7 @@ export function buildFilmDiscoveryQuery(
         'UNION { ?film wdt:P4947 ?tmdbId . }',
         'UNION { ?film wdt:P18 ?image . }',
         'UNION { ?article schema:about ?film ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?wikipediaTitle . }',
+        'UNION { ?film wdt:P1476 ?nativeTitle . }',
         ...(includeInnerDuration ? [] : ['UNION { ?film wdt:P2047 ?duration . }']),
         'UNION { ?film wdt:P136 ?genre . }',
         'UNION { ?film wdt:P495 ?country . }',
@@ -276,8 +278,8 @@ export function buildFilmDiscoveryQuery(
       ];
 
   const selectColumns = simplified
-    ? '?film ?filmLabel ?releaseDate ?duration ?imdbId ?tmdbId ?image ?wikipediaTitle'
-    : '?film ?filmLabel ?releaseDate ?duration ?imdbId ?tmdbId ?image ?wikipediaTitle ?genreLabel ?countryLabel ?actorLabel ?ageRatingLabel';
+    ? '?film ?filmLabel ?releaseDate ?duration ?imdbId ?tmdbId ?image ?wikipediaTitle ?nativeTitle'
+    : '?film ?filmLabel ?releaseDate ?duration ?imdbId ?tmdbId ?image ?wikipediaTitle ?nativeTitle ?genreLabel ?countryLabel ?actorLabel ?ageRatingLabel';
 
   const outerOrderBy = resolveOrderByClause(
     filters.sortBy,

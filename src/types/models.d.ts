@@ -82,7 +82,12 @@ export interface NumericRange {
   max?: number;
 }
 
-export type FilmSortField = 'releaseYear' | 'title' | 'durationMinutes';
+export type FilmSortField =
+  | 'releaseYear'
+  | 'title'
+  | 'durationMinutes'
+  | 'rottenTomatoesScore'
+  | 'imdbScore';
 export type SortDirection = 'asc' | 'desc';
 
 export interface DiscoveryFilters {

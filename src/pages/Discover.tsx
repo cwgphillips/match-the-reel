@@ -494,6 +494,8 @@ export default function Discover() {
                 <option value="releaseYear">Release year</option>
                 <option value="title">Title</option>
                 <option value="durationMinutes">Duration</option>
+                <option value="rottenTomatoesScore">Rotten Tomatoes Score</option>
+                <option value="imdbScore">IMDb Score</option>
               </select>
 
               <select

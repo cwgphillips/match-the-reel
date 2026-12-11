@@ -132,7 +132,16 @@ export function normaliseWikidataBindings(
 
     let entry = byId.get(wikidataId);
     if (!entry) {
-      const title = row.filmLabel?.value?.trim() || wikidataId;
+      let title = row.filmLabel?.value?.trim() || wikidataId;
+
+      // Fallback if label is missing or just a Q-ID
+      if (!title || /^Q\d+$/.test(title)) {
+        title =
+          row.nativeTitle?.value?.trim() ||
+          row.wikipediaTitle?.value?.trim() ||
+          wikidataId;
+      }
+
       const releaseDateRaw = row.releaseDate?.value;
       const releaseDate = releaseDateRaw ? releaseDateRaw.slice(0, 10) : undefined;
       const releaseYear = parseReleaseYear(releaseDateRaw);
@@ -255,6 +264,42 @@ const sortMovieSummaries = (
       }
       if (durA !== durB) {
         return (durA - durB) * dir;
+      }
+      return a.title.localeCompare(b.title);
+    }
+
+    if (sortBy === 'rottenTomatoesScore') {
+      const scoreA = a.rottenTomatoesScore;
+      const scoreB = b.rottenTomatoesScore;
+      if (scoreA === undefined && scoreB === undefined) {
+        return a.title.localeCompare(b.title);
+      }
+      if (scoreA === undefined) {
+        return 1;
+      }
+      if (scoreB === undefined) {
+        return -1;
+      }
+      if (scoreA !== scoreB) {
+        return (scoreA - scoreB) * dir;
+      }
+      return a.title.localeCompare(b.title);
+    }
+
+    if (sortBy === 'imdbScore') {
+      const scoreA = a.imdbScore;
+      const scoreB = b.imdbScore;
+      if (scoreA === undefined && scoreB === undefined) {
+        return a.title.localeCompare(b.title);
+      }
+      if (scoreA === undefined) {
+        return 1;
+      }
+      if (scoreB === undefined) {
+        return -1;
+      }
+      if (scoreA !== scoreB) {
+        return (scoreA - scoreB) * dir;
       }
       return a.title.localeCompare(b.title);
     }
