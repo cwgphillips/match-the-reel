@@ -4,6 +4,7 @@ import type {
   TmdbFindResponse,
   TmdbMovieDetailsResponse,
   TmdbMovieSummaryItem,
+  TmdbPersonSearchResponse,
   TmdbSearchResponse,
   TmdbVideoItem,
   TmdbWatchProviderEntry,
@@ -34,6 +35,10 @@ const CACHE_TTL_MS = 15 * 60 * 1000;
 
 const detailsCache = new TtlCache<MovieDetails>(CACHE_TTL_MS, 150);
 const searchCache = new TtlCache<MovieSummary[]>(CACHE_TTL_MS, 100);
+const personSearchCache = new TtlCache<Array<{ id: number; name: string }>>(
+  CACHE_TTL_MS,
+  100
+);
 const findCache = new TtlCache<MovieSummary | null>(CACHE_TTL_MS, 100);
 const providersCache = new TtlCache<StreamingAvailability>(CACHE_TTL_MS, 150);
 
@@ -636,9 +641,115 @@ export async function getTmdbWatchProviders(
   };
 }
 
+export async function searchTmdbActors(
+  query: string,
+  limit = 15,
+  options: TmdbRequestOptions = {}
+): Promise<ServiceResult<Array<{ id: number; name: string }>>> {
+  const trimmedQuery = query.trim();
+  if (trimmedQuery.length < 2) {
+    return {
+      ok: false,
+      error: createServiceError(
+        'tmdb',
+        'INVALID_INPUT',
+        'Actor search term must be at least 2 characters long.'
+      ),
+    };
+  }
+
+  const { apiKey } = resolveCredentials(options);
+  if (!apiKey) {
+    return {
+      ok: false,
+      error: createServiceError(
+        'tmdb',
+        'MISSING_API_KEY',
+        'TMDB API key is missing. Add your key in Settings.'
+      ),
+    };
+  }
+
+  const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 20);
+  const cacheKey = `person:${trimmedQuery.toLowerCase()}:${safeLimit}`;
+  if (!options.bypassCache) {
+    const cached = personSearchCache.get(cacheKey);
+    if (cached) {
+      return {
+        ok: true,
+        data: cached,
+        cached: true,
+        source: 'tmdb-cache',
+      };
+    }
+  }
+
+  const { url, headers } = buildTmdbRequest(
+    '/search/person',
+    apiKey,
+    {
+      query: trimmedQuery,
+      include_adult: 'false',
+    },
+    options.baseUrl
+  );
+
+  const response = await fetchWithResilience<TmdbPersonSearchResponse>(url, {
+    service: 'tmdb',
+    headers,
+    timeoutMs: options.timeoutMs ?? 10_000,
+    maxRetries: options.maxRetries ?? 2,
+    rateLimiter: tmdbRateLimiter,
+    signal: options.signal,
+    fetchFn: options.fetchFn,
+  });
+
+  if ('error' in response) {
+    return {
+      ok: false,
+      error: response.error,
+    };
+  }
+
+  const seen = new Set<string>();
+  const actors = (response.data.results ?? [])
+    .filter((person) => {
+      if (!person.name?.trim()) {
+        return false;
+      }
+      if (
+        person.known_for_department &&
+        person.known_for_department !== 'Acting'
+      ) {
+        return false;
+      }
+      return true;
+    })
+    .slice(0, safeLimit)
+    .reduce<Array<{ id: number; name: string }>>((acc, person) => {
+      const cleanName = person.name.trim();
+      const key = cleanName.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        acc.push({ id: person.id, name: cleanName });
+      }
+      return acc;
+    }, []);
+
+  personSearchCache.set(cacheKey, actors);
+
+  return {
+    ok: true,
+    data: actors,
+    cached: false,
+    source: 'tmdb',
+  };
+}
+
 export function clearTmdbCache(): void {
   detailsCache.clear();
   searchCache.clear();
+  personSearchCache.clear();
   findCache.clear();
   providersCache.clear();
   tmdbRateLimiter.reset();

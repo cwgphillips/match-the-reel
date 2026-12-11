@@ -9,6 +9,8 @@ import type {
   ApiProviderKey,
   AppStore,
   AppStoreState,
+  CachedActor,
+  CachedActorInput,
   CountryCode,
   SavedMovie,
   UserPreferences,
@@ -16,6 +18,7 @@ import type {
 import { DEFAULT_COUNTRY } from '../utils/constants';
 
 export const APP_STORAGE_KEY = 'lets-watch-storage';
+export const MAX_CACHED_ACTORS = 250;
 
 export const DEFAULT_API_KEYS: ApiKeys = {
   tmdb: '',
@@ -35,6 +38,7 @@ export const createInitialState = (): AppStoreState => ({
     streamingServices: [...DEFAULT_PREFERENCES.streamingServices],
   },
   myList: [],
+  cachedActors: [],
 });
 
 const memoryFallbackStorage = new Map<string, string>();
@@ -94,6 +98,104 @@ const sanitisePreferences = (
       )
     : [],
 });
+
+const normaliseActorName = (name: string): string =>
+  name.trim().replace(/\s+/g, ' ').toLowerCase();
+
+const mergeCachedActors = (
+  existing: CachedActor[],
+  incoming: CachedActorInput[]
+): CachedActor[] => {
+  if (!Array.isArray(incoming) || incoming.length === 0) {
+    return existing;
+  }
+
+  const now = new Date().toISOString();
+  const next = existing.map((item) => ({ ...item }));
+
+  for (const raw of incoming) {
+    const cleanName = typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ') : '';
+    if (!cleanName) {
+      continue;
+    }
+
+    const cleanWikidataId = raw.wikidataId?.trim() || undefined;
+    const cleanTmdbId =
+      typeof raw.tmdbId === 'number' && Number.isInteger(raw.tmdbId) && raw.tmdbId > 0
+        ? raw.tmdbId
+        : undefined;
+    const normName = normaliseActorName(cleanName);
+
+    const existingIndex = next.findIndex((item) => {
+      if (cleanWikidataId && item.wikidataId === cleanWikidataId) {
+        return true;
+      }
+      if (cleanTmdbId !== undefined && item.tmdbId === cleanTmdbId) {
+        return true;
+      }
+      return normaliseActorName(item.name) === normName;
+    });
+
+    if (existingIndex >= 0) {
+      const current = next[existingIndex];
+      const wikidataId = cleanWikidataId ?? current.wikidataId;
+      const tmdbId = cleanTmdbId ?? current.tmdbId;
+      const resolvedId = wikidataId ?? raw.id?.trim() ?? current.id;
+      const resolvedSource =
+        current.source === 'wikidata' || raw.source === 'wikidata'
+          ? 'wikidata'
+          : current.source === 'tmdb' || raw.source === 'tmdb'
+            ? 'tmdb'
+            : raw.source;
+
+      const updated: CachedActor = {
+        id: resolvedId,
+        name: cleanName,
+        wikidataId,
+        tmdbId,
+        source: resolvedSource,
+        lastUsedAt: now,
+      };
+      next.splice(existingIndex, 1);
+      next.unshift(updated);
+    } else {
+      const resolvedId =
+        cleanWikidataId ??
+        raw.id?.trim() ??
+        (cleanTmdbId !== undefined ? `tmdb:${cleanTmdbId}` : `name:${normName}`);
+      next.unshift({
+        id: resolvedId,
+        name: cleanName,
+        wikidataId: cleanWikidataId,
+        tmdbId: cleanTmdbId,
+        source: raw.source,
+        lastUsedAt: now,
+      });
+    }
+  }
+
+  return next.slice(0, MAX_CACHED_ACTORS);
+};
+
+const sanitiseCachedActors = (actors: unknown): CachedActor[] => {
+  if (!Array.isArray(actors)) {
+    return [];
+  }
+  return actors
+    .filter((item): item is CachedActor => {
+      if (!item || typeof item !== 'object') {
+        return false;
+      }
+      const record = item as Partial<CachedActor>;
+      return (
+        typeof record.id === 'string' &&
+        record.id.trim().length > 0 &&
+        typeof record.name === 'string' &&
+        record.name.trim().length > 0
+      );
+    })
+    .slice(0, MAX_CACHED_ACTORS);
+};
 
 export const useAppStore = create<AppStore>()(
   persist(
@@ -166,6 +268,16 @@ export const useAppStore = create<AppStore>()(
           myList: state.myList.filter((item) => item.id !== id),
         })),
 
+      upsertCachedActors: (actors: CachedActorInput[]) =>
+        set((state) => ({
+          cachedActors: mergeCachedActors(state.cachedActors, actors),
+        })),
+
+      clearCachedActors: () =>
+        set({
+          cachedActors: [],
+        }),
+
       resetPreferences: () =>
         set({
           preferences: {
@@ -182,6 +294,7 @@ export const useAppStore = create<AppStore>()(
         apiKeys: state.apiKeys,
         preferences: state.preferences,
         myList: state.myList,
+        cachedActors: state.cachedActors,
       }),
       migrate: (persistedState: unknown): AppStoreState => {
         if (!persistedState || typeof persistedState !== 'object') {
@@ -192,6 +305,7 @@ export const useAppStore = create<AppStore>()(
           apiKeys: sanitiseApiKeys(record.apiKeys),
           preferences: sanitisePreferences(record.preferences),
           myList: Array.isArray(record.myList) ? record.myList : [],
+          cachedActors: sanitiseCachedActors(record.cachedActors),
         };
       },
     }

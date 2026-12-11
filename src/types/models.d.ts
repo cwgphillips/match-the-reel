@@ -33,10 +33,30 @@ export interface SavedMovie {
   addedAt: string;
 }
 
+export type CachedActorSource = 'wikidata' | 'tmdb' | 'film-result';
+
+export interface CachedActor {
+  id: string;
+  name: string;
+  wikidataId?: string;
+  tmdbId?: number;
+  source: CachedActorSource;
+  lastUsedAt: string;
+}
+
+export interface CachedActorInput {
+  id?: string;
+  name: string;
+  wikidataId?: string;
+  tmdbId?: number;
+  source: CachedActorSource;
+}
+
 export interface AppStoreState {
   apiKeys: ApiKeys;
   preferences: UserPreferences;
   myList: SavedMovie[];
+  cachedActors: CachedActor[];
 }
 
 export interface AppStoreActions {
@@ -48,6 +68,8 @@ export interface AppStoreActions {
   toggleStreamingService: (serviceId: string) => void;
   addToMyList: (movie: Omit<SavedMovie, 'addedAt'>) => void;
   removeFromMyList: (id: string) => void;
+  upsertCachedActors: (actors: CachedActorInput[]) => void;
+  clearCachedActors: () => void;
   resetPreferences: () => void;
 }
 

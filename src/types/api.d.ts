@@ -132,6 +132,21 @@ export interface TmdbSearchResponse {
   total_results: number;
 }
 
+export interface TmdbPersonItem {
+  id: number;
+  name: string;
+  known_for_department?: string;
+  profile_path: string | null;
+  popularity?: number;
+}
+
+export interface TmdbPersonSearchResponse {
+  page: number;
+  results: TmdbPersonItem[];
+  total_pages: number;
+  total_results: number;
+}
+
 export interface TmdbFindResponse {
   movie_results: TmdbMovieSummaryItem[];
 }

@@ -24,6 +24,7 @@ describe('useAppStore', () => {
       streamingServices: [],
     });
     expect(state.myList).toEqual([]);
+    expect(state.cachedActors).toEqual([]);
   });
 
   it('trims and persists API keys to localStorage', () => {
@@ -133,5 +134,33 @@ describe('useAppStore', () => {
     expect(state.apiKeys.tmdb).toBe('rehydrated-tmdb');
     expect(state.preferences.country).toBe('IE');
     expect(state.preferences.streamingServices).toEqual(['netflix', 'mubi']);
+    expect(state.cachedActors).toEqual([]);
+  });
+
+  it('caches actors, deduplicates by wikidataId or name, and upgrades history entries', () => {
+    useAppStore.getState().upsertCachedActors([
+      { name: 'Celia Johnson', source: 'film-result' },
+      { name: 'Trevor Howard', source: 'film-result' },
+    ]);
+
+    expect(useAppStore.getState().cachedActors).toHaveLength(2);
+
+    // Upgrade Celia Johnson with Wikidata Q-ID and verify deduplication
+    useAppStore.getState().upsertCachedActors([
+      {
+        id: 'Q234567',
+        wikidataId: 'Q234567',
+        name: 'celia  johnson',
+        source: 'wikidata',
+      },
+    ]);
+
+    const actors = useAppStore.getState().cachedActors;
+    expect(actors).toHaveLength(2);
+    expect(actors[0]?.wikidataId).toBe('Q234567');
+    expect(actors[0]?.source).toBe('wikidata');
+
+    useAppStore.getState().clearCachedActors();
+    expect(useAppStore.getState().cachedActors).toEqual([]);
   });
 });

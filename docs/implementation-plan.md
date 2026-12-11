@@ -54,7 +54,7 @@ lets-watch/
     │   └── Settings.tsx        # API keys and preferences config
     │
     ├── store/                  # Zustand state management
-    │   └── useAppStore.ts      # Global store with `persist` middleware (API keys, preferences, My List)
+    │   └── useAppStore.ts      # Global store with `persist` middleware (API keys, preferences, My List, cachedActors)
     │
     ├── services/               # API interaction layers
     │   ├── sparql/             # SPARQL endpoints (Wikidata/DBpedia)
@@ -97,9 +97,10 @@ lets-watch/
 - Write basic tests for these services to ensure data mapping works.
 
 ### Stage 4: Discovery & Search UI
-- Build the advanced **Discover Page**.
-- Create the custom filter components: Multi-select dropdowns (Genres, Countries, Streaming services) and Range Sliders (Years, Scores).
-- Wire the UI to the SPARQL service so that clicking "Search" fetches the correct movie IDs.
+- Build the advanced **Discover Page** and `MovieCard` summary component.
+- Create the custom filter components: Multi-select dropdowns (Genres, Countries, Key Actors, Streaming services, Age Ratings) and bounded Range Sliders (Years, Duration, Rotten Tomatoes & IMDb Scores supporting open-ended min/max bounds).
+- Implement a locally persisted actor history cache (`cachedActors` in `useAppStore`) that proposes actor matches as the user types without external requests, offers an explicit **Search Actors** trigger (querying Wikidata with TMDB person search fallback when a TMDB API key is configured), and automatically caches actors returned in film discovery results.
+- Wire the UI to the Wikidata SPARQL service so that clicking **Search** fetches matching films and handles loading, empty, error, and My List toggle states.
 
 ### Stage 5: Movie Details & Streaming
 - Build the **Movie Details Page**.
