@@ -41,6 +41,13 @@ export const createInitialState = (): AppStoreState => ({
   },
   myList: [],
   cachedActors: [],
+  discoverState: {
+    filters: null,
+    results: [],
+    status: 'idle',
+    resultSource: '',
+    error: null,
+  },
 });
 
 const memoryFallbackStorage = new Map<string, string>();
@@ -303,20 +310,38 @@ export const useAppStore = create<AppStore>()(
             preferWikidataArtwork: DEFAULT_PREFERENCES.preferWikidataArtwork,
           },
         }),
+
+      setDiscoverState: (updates) =>
+        set((state) => ({
+          discoverState: { ...state.discoverState, ...updates },
+        })),
+
+      resetDiscoverState: () =>
+        set((state) => ({
+          discoverState: {
+            filters: null,
+            results: [],
+            status: 'idle',
+            resultSource: '',
+            error: null,
+          },
+        })),
     }),
     {
       name: APP_STORAGE_KEY,
       version: 1,
       storage: createJSONStorage(() => safeLocalStorage),
-      partialize: (state): AppStoreState => ({
+      partialize: (state): Partial<AppStoreState> => ({
         apiKeys: state.apiKeys,
         preferences: state.preferences,
         myList: state.myList,
         cachedActors: state.cachedActors,
+        // discoverState is intentionally omitted from persistence
       }),
       migrate: (persistedState: unknown): AppStoreState => {
+        const initialState = createInitialState();
         if (!persistedState || typeof persistedState !== 'object') {
-          return createInitialState();
+          return initialState;
         }
         const record = persistedState as Partial<AppStoreState>;
         return {
@@ -324,6 +349,7 @@ export const useAppStore = create<AppStore>()(
           preferences: sanitisePreferences(record.preferences),
           myList: Array.isArray(record.myList) ? record.myList : [],
           cachedActors: sanitiseCachedActors(record.cachedActors),
+          discoverState: initialState.discoverState,
         };
       },
     }

@@ -1,7 +1,8 @@
 # List of thigns to address
 
 ## Discover Page
-1. [ ] The film posters are still not being shown on either the "Discover" or the "Detail" page
+1. [x] When I press Back to Discover the previous search is lost, make it so the list is remembered without having to re-do the search.
+1. [x] The film posters are still not being shown on either the "Discover" or the "Detail" page
 1. [x] Place holder film artwork too large, reduce by approximately one third in height
 1. [x] the artwork still isn't pulling images from Wikidata (previously mistakenly identified as DBpedia), this should be default/preference 
 1. [x] Sort & result limit should also allow sorting 
@@ -15,6 +16,4 @@ by Rotten Tomatoes and or IMDb score
 ## General 
 1. [ ] Can we register users using the social/google/outlook account and store their lists and preferences remotely
 1. [ ] Optimise the order on the SPARQL queries.
-1. [ ] Can we remove the need for external sites requiring API keys
 1. [x] Investigate the benefit of adding a dedicated DBpedia service (e.g. for richer artwork or metadata not present in Wikidata)
-1. WHen you click back, the filters and results have cleared, it'd be nice if you cna just go back to the point from which you came.

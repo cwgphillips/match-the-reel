@@ -22,6 +22,7 @@ import type {
   FilmSortField,
   MovieSummary,
   NumericRange,
+  SearchStatus,
   ServiceError,
   SortDirection,
 } from '../types/models';
@@ -32,8 +33,6 @@ import {
   FILM_LANGUAGE_OPTIONS,
   STREAMING_PROVIDERS,
 } from '../utils/constants';
-
-type SearchStatus = 'idle' | 'loading' | 'success' | 'empty' | 'error';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const MIN_RELEASE_YEAR = 1900;
@@ -67,14 +66,32 @@ export default function Discover() {
   const addToMyList = useAppStore((state) => state.addToMyList);
   const removeFromMyList = useAppStore((state) => state.removeFromMyList);
   const upsertCachedActors = useAppStore((state) => state.upsertCachedActors);
+  const {
+    filters: storedFilters,
+    status,
+    results,
+    error: searchError,
+    resultSource,
+  } = useAppStore((state) => state.discoverState);
+  const setDiscoverState = useAppStore((state) => state.setDiscoverState);
 
-  const [filters, setFilters] = useState<DiscoveryFilters>(() =>
-    createDefaultFilters(preferredStreaming)
+  const filters = useMemo(
+    () => storedFilters ?? createDefaultFilters(preferredStreaming),
+    [storedFilters, preferredStreaming]
   );
-  const [status, setStatus] = useState<SearchStatus>('idle');
-  const [results, setResults] = useState<MovieSummary[]>([]);
-  const [searchError, setSearchError] = useState<ServiceError | null>(null);
-  const [resultSource, setResultSource] = useState<string>('');
+
+  const setFilters = (updater: React.SetStateAction<DiscoveryFilters>) => {
+    const nextFilters =
+      typeof updater === 'function' ? updater(filters) : updater;
+    setDiscoverState({ filters: nextFilters });
+  };
+
+  const setStatus = (status: SearchStatus) => setDiscoverState({ status });
+  const setResults = (results: MovieSummary[]) => setDiscoverState({ results });
+  const setSearchError = (error: ServiceError | null) =>
+    setDiscoverState({ error });
+  const setResultSource = (resultSource: string) =>
+    setDiscoverState({ resultSource });
 
   const [actorSearchTerm, setActorSearchTerm] = useState('');
   const [isSearchingActors, setIsSearchingActors] = useState(false);
@@ -85,6 +102,11 @@ export default function Discover() {
   const actorAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    // If the component was unmounted during a search, reset status to idle on remount
+    if (status === 'loading') {
+      setStatus('idle');
+    }
+
     return () => {
       filmAbortRef.current?.abort();
       actorAbortRef.current?.abort();

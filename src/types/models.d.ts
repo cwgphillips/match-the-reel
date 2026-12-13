@@ -58,6 +58,7 @@ export interface AppStoreState {
   preferences: UserPreferences;
   myList: SavedMovie[];
   cachedActors: CachedActor[];
+  discoverState: DiscoverState;
 }
 
 export interface AppStoreActions {
@@ -73,6 +74,8 @@ export interface AppStoreActions {
   upsertCachedActors: (actors: CachedActorInput[]) => void;
   clearCachedActors: () => void;
   resetPreferences: () => void;
+  setDiscoverState: (state: Partial<DiscoverState>) => void;
+  resetDiscoverState: () => void;
 }
 
 export type AppStore = AppStoreState & AppStoreActions;
@@ -187,6 +190,16 @@ export interface MovieDetails extends MovieSummary {
   streaming?: StreamingAvailability;
   awards?: string;
   boxOffice?: string;
+}
+
+export type SearchStatus = 'idle' | 'loading' | 'success' | 'empty' | 'error';
+
+export interface DiscoverState {
+  filters: DiscoveryFilters | null;
+  results: MovieSummary[];
+  status: SearchStatus;
+  resultSource: string;
+  error: ServiceError | null;
 }
 
 export type ServiceName = 'wikidata' | 'tmdb' | 'omdb' | 'justwatch';
