@@ -16,6 +16,7 @@ import {
   createServiceError,
   fetchWithResilience,
 } from '../httpClient';
+import { isValidWikidataId } from '../../utils/queryBuilder';
 
 export const WIKIDATA_SPARQL_ENDPOINT = 'https://query.wikidata.org/sparql';
 
@@ -358,6 +359,45 @@ async function executeSparqlQuery<TBinding extends Record<string, { type: 'uri' 
   });
 }
 
+async function resolveLabelsToQids(
+  labels: string[],
+  type: 'actor' | 'genre' | 'country' | 'language',
+  options: WikidataRequestOptions = {}
+): Promise<string[]> {
+  const qids: string[] = [];
+  const toResolve: string[] = [];
+
+  for (const label of labels) {
+    if (isValidWikidataId(label)) {
+      qids.push(label);
+    } else {
+      toResolve.push(label);
+    }
+  }
+
+  if (toResolve.length === 0) {
+    return qids;
+  }
+
+  // Use searchActors for actor resolution if available
+  if (type === 'actor') {
+    for (const term of toResolve) {
+      const result = await searchActors(term, 1, options);
+      if (result.ok && result.data.length > 0) {
+        qids.push(result.data[0].id);
+      } else {
+        // Fallback to original string if not found, though main query might still fail
+        qids.push(term);
+      }
+    }
+    return qids;
+  }
+
+  // For other types, we'd need a similar search or just pass through for now
+  // For now, we prioritize actors as they are the most common source of timeouts
+  return [...qids, ...toResolve];
+}
+
 export async function discoverFilms(
   filters: DiscoveryFilters = {},
   options: WikidataRequestOptions = {}
@@ -375,7 +415,19 @@ export async function discoverFilms(
     }
   }
 
-  const primaryQuery = buildFilmDiscoveryQuery(filters, { simplified: false });
+  // Pre-resolve actor labels to QIDs to avoid slow string matching in main query
+  const resolvedActors = filters.actors?.length
+    ? await resolveLabelsToQids(filters.actors, 'actor', options)
+    : filters.actors;
+
+  const activeFilters = {
+    ...filters,
+    actors: resolvedActors,
+  };
+
+  const primaryQuery = buildFilmDiscoveryQuery(activeFilters, {
+    simplified: false,
+  });
   const primaryResponse = await executeSparqlQuery<WikidataFilmBinding>(
     primaryQuery,
     {
@@ -423,7 +475,9 @@ export async function discoverFilms(
 
   // Fallback to simplified query on timeout or HTTP 5xx (Wikidata Blazegraph reports timeouts as HTTP 500)
   if (shouldFallback) {
-    const simplifiedQuery = buildFilmDiscoveryQuery(filters, { simplified: true });
+    const simplifiedQuery = buildFilmDiscoveryQuery(activeFilters, {
+      simplified: true,
+    });
     const fallbackResponse = await executeSparqlQuery<WikidataFilmBinding>(
       simplifiedQuery,
       {

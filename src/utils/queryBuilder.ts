@@ -207,25 +207,14 @@ export function buildFilmDiscoveryQuery(
     durationRange !== undefined ||
     (useInnerOrderBy && filters.sortBy === 'durationMinutes');
 
-  // Direct wdt:P31 wd:Q11424 avoids full subclass-tree traversal that times out on Wikidata
-  const innerWhere: string[] = [
-    '?film wdt:P31 wd:Q11424 .',
-    '?film wdt:P577 ?rawDate .',
-  ];
+  const innerWhere: string[] = [];
 
-  innerWhere.push(...buildEntityOrLabelClause('genreFilter', 'wdt:P136', genres, 1));
-  innerWhere.push(...buildEntityOrLabelClause('countryFilter', 'wdt:P495', countries, 2));
-  innerWhere.push(...buildEntityOrLabelClause('actorFilter', 'wdt:P161', actors, 3));
-  innerWhere.push(...buildAgeRatingClause(ageRatings));
-  innerWhere.push(
-    ...buildEntityOrLabelClause(
-      'languageFilter',
-      '(wdt:P364|wdt:P407)',
-      languages,
-      4
-    )
-  );
+  // 1. Actors (highly restrictive)
+  const actorClauses = buildEntityOrLabelClause('actorFilter', 'wdt:P161', actors, 3);
+  innerWhere.push(...actorClauses);
 
+  // 2. Release date (restrictive)
+  innerWhere.push('?film wdt:P577 ?rawDate .');
   if (releaseYearRange) {
     const conditions: string[] = [];
     if (releaseYearRange.min !== undefined) {
@@ -238,6 +227,22 @@ export function buildFilmDiscoveryQuery(
       innerWhere.push(`FILTER(${conditions.join(' && ')})`);
     }
   }
+
+  // 3. Type (placed after restrictive actor/date filters to reduce candidate set first)
+  innerWhere.push('?film wdt:P31 wd:Q11424 .');
+
+  // 4. Other metadata filters
+  innerWhere.push(...buildEntityOrLabelClause('genreFilter', 'wdt:P136', genres, 1));
+  innerWhere.push(...buildEntityOrLabelClause('countryFilter', 'wdt:P495', countries, 2));
+  innerWhere.push(...buildAgeRatingClause(ageRatings));
+  innerWhere.push(
+    ...buildEntityOrLabelClause(
+      'languageFilter',
+      '(wdt:P364|wdt:P407)',
+      languages,
+      4
+    )
+  );
 
   if (durationRange) {
     innerWhere.push('?film wdt:P2047 ?rawDuration .');

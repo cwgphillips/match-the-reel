@@ -14,6 +14,7 @@ by Rotten Tomatoes and or IMDb score
 1. [x] Improve the display ratio of the film artwork, currently the square format is cropping too much of the image
 
 ## General 
+1. [x] Getting `HTTP 500/timeout` when searching for key actor `Toby Jones`, Language `English`, sort by Rotten Tomatoes Top 10 Descending, Release Year `2010-2027` and Rotten Tomato score > 79%
 1. [ ] Can we register users using the social/google/outlook account and store their lists and preferences remotely
 1. [ ] Optimise the order on the SPARQL queries.
 1. [x] Investigate the benefit of adding a dedicated DBpedia service (e.g. for richer artwork or metadata not present in Wikidata)

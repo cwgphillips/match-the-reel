@@ -86,4 +86,22 @@ describe('queryBuilder', () => {
     expect(query).toContain('mwapi:limit "20"');
     expect(query).toContain('LIMIT 10');
   });
+
+  it('optimises filter order: restrictive filters (actors, date) should appear before type (P31)', () => {
+    const query = buildFilmDiscoveryQuery({
+      actors: ['Q38111'],
+      releaseYear: { min: 2010, max: 2027 },
+      languages: ['Q1860'],
+    });
+
+    const lines = query.split('\n').map((l) => l.trim());
+    const actorIdx = lines.findIndex((l) => l.includes('VALUES ?actorFilter { wd:Q38111 }'));
+    const dateIdx = lines.findIndex((l) => l.includes('?film wdt:P577 ?rawDate .'));
+    const typeIdx = lines.findIndex((l) => l.includes('?film wdt:P31 wd:Q11424 .'));
+    const langIdx = lines.findIndex((l) => l.includes('languageFilter'));
+
+    expect(actorIdx).toBeLessThan(typeIdx);
+    expect(dateIdx).toBeLessThan(typeIdx);
+    expect(typeIdx).toBeLessThan(langIdx);
+  });
 });
