@@ -61,7 +61,7 @@ describe('Settings Page', () => {
       expect(state.preferences).toEqual({
         country: 'US',
         streamingServices: ['netflix', 'bbc_iplayer'],
-        preferDbpediaArtwork: true,
+        preferWikidataArtwork: true,
       });
   });
 
@@ -73,9 +73,9 @@ describe('Settings Page', () => {
         justWatch: 'existing-jw',
       },
       preferences: {
-        country: 'DE',
-        streamingServices: ['mubi'],
-        preferDbpediaArtwork: true,
+        country: 'GB',
+        streamingServices: [],
+        preferWikidataArtwork: true,
       },
       myList: [],
     });
@@ -97,7 +97,7 @@ describe('Settings Page', () => {
       expect(state.preferences).toEqual({
         country: 'GB',
         streamingServices: [],
-        preferDbpediaArtwork: true,
+        preferWikidataArtwork: true,
       });
   });
 });

@@ -29,7 +29,7 @@ export const DEFAULT_API_KEYS: ApiKeys = {
 export const DEFAULT_PREFERENCES: UserPreferences = {
   country: DEFAULT_COUNTRY,
   streamingServices: [],
-  preferDbpediaArtwork: true,
+  preferWikidataArtwork: true,
 };
 
 export const createInitialState = (): AppStoreState => ({
@@ -37,7 +37,7 @@ export const createInitialState = (): AppStoreState => ({
   preferences: {
     country: DEFAULT_PREFERENCES.country,
     streamingServices: [...DEFAULT_PREFERENCES.streamingServices],
-    preferDbpediaArtwork: DEFAULT_PREFERENCES.preferDbpediaArtwork,
+    preferWikidataArtwork: DEFAULT_PREFERENCES.preferWikidataArtwork,
   },
   myList: [],
   cachedActors: [],
@@ -100,10 +100,10 @@ const sanitisePreferences = (
         )
       )
     : [],
-  preferDbpediaArtwork:
-    typeof preferences?.preferDbpediaArtwork === 'boolean'
-      ? preferences.preferDbpediaArtwork
-      : DEFAULT_PREFERENCES.preferDbpediaArtwork,
+  preferWikidataArtwork:
+    typeof preferences?.preferWikidataArtwork === 'boolean'
+      ? preferences.preferWikidataArtwork
+      : DEFAULT_PREFERENCES.preferWikidataArtwork,
 });
 
 const normaliseActorName = (name: string): string =>
@@ -258,11 +258,11 @@ export const useAppStore = create<AppStore>()(
           };
         }),
 
-      setPreferDbpediaArtwork: (prefer: boolean) =>
+      setPreferWikidataArtwork: (prefer: boolean) =>
         set((state) => ({
           preferences: {
             ...state.preferences,
-            preferDbpediaArtwork: prefer,
+            preferWikidataArtwork: prefer,
           },
         })),
 
@@ -300,7 +300,7 @@ export const useAppStore = create<AppStore>()(
           preferences: {
             country: DEFAULT_PREFERENCES.country,
             streamingServices: [...DEFAULT_PREFERENCES.streamingServices],
-            preferDbpediaArtwork: DEFAULT_PREFERENCES.preferDbpediaArtwork,
+            preferWikidataArtwork: DEFAULT_PREFERENCES.preferWikidataArtwork,
           },
         }),
     }),

@@ -13,7 +13,7 @@ import MultiSelect, {
 } from '../components/common/MultiSelect';
 import Slider from '../components/common/Slider';
 import MovieCard from '../components/movie/MovieCard';
-import { searchTmdbActors } from '../services/rest/tmdb';
+import { searchTmdbActors, getTmdbMovieDetails, findTmdbMovieByExternalId } from '../services/rest/tmdb';
 import { discoverFilms, searchActors } from '../services/sparql/wikidata';
 import { useAppStore } from '../store/useAppStore';
 import type {
@@ -162,7 +162,42 @@ export default function Discover() {
         return;
       }
 
-      const movies = response.data;
+      let movies = response.data;
+
+      // 3. Enrich with TMDB posters if missing and key available
+      if (tmdbApiKey.trim()) {
+        const enrichmentPromises = movies.map(async (movie) => {
+          if (movie.posterUrl) return movie;
+
+          try {
+            let tmdbId = movie.tmdbId;
+            if (!tmdbId && movie.imdbId) {
+              const findResult = await findTmdbMovieByExternalId(movie.imdbId, 'imdb_id', { apiKey: tmdbApiKey });
+              if (findResult.ok && findResult.data?.tmdbId) {
+                tmdbId = findResult.data.tmdbId;
+              }
+            } else if (!tmdbId && movie.wikidataId) {
+              const findResult = await findTmdbMovieByExternalId(movie.wikidataId, 'wikidata_id', { apiKey: tmdbApiKey });
+              if (findResult.ok && findResult.data?.tmdbId) {
+                tmdbId = findResult.data.tmdbId;
+              }
+            }
+
+            if (tmdbId) {
+              const detailsResult = await getTmdbMovieDetails(tmdbId, { apiKey: tmdbApiKey });
+              if (detailsResult.ok && detailsResult.data.posterUrl) {
+                return { ...movie, posterUrl: detailsResult.data.posterUrl, tmdbId };
+              }
+            }
+          } catch (e) {
+            console.error(`Failed to enrich poster for ${movie.title}:`, e);
+          }
+          return movie;
+        });
+
+        movies = await Promise.all(enrichmentPromises);
+      }
+
       setResults(movies);
       setResultSource(response.source);
 

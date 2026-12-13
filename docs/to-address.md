@@ -1,6 +1,7 @@
 # List of thigns to address
 
 ## Discover Page
+1. [ ] The film posters are still not being shown on either the "Discover" or the "Detail" page
 1. [x] Place holder film artwork too large, reduce by approximately one third in height
 1. [x] the artwork still isn't pulling images from Wikidata (previously mistakenly identified as DBpedia), this should be default/preference 
 1. [x] Sort & result limit should also allow sorting 

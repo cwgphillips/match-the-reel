@@ -390,9 +390,9 @@ export async function discoverFilms(
       filters
     );
 
-    // Fetch DBpedia thumbnails if movies are found and preference is enabled
-    const preferDbpedia = useAppStore.getState().preferences.preferDbpediaArtwork;
-    if (movies.length > 0 && preferDbpedia) {
+    // Fetch DBpedia thumbnails if movies are found and preference is DISABLED (prefer Wikidata)
+    const preferWikidata = useAppStore.getState().preferences.preferWikidataArtwork;
+    if (movies.length > 0 && !preferWikidata) {
       const qids = movies.map((m) => m.wikidataId).filter((id): id is string => !!id);
       const dbpediaThumbs = await getDbpediaThumbnails(qids, { signal: options.signal });
       
@@ -438,9 +438,9 @@ export async function discoverFilms(
         filters
       );
 
-      // Fetch DBpedia thumbnails for fallback results if preference is enabled
-      const preferDbpedia = useAppStore.getState().preferences.preferDbpediaArtwork;
-      if (movies.length > 0 && preferDbpedia) {
+      // Fetch DBpedia thumbnails for fallback results if preference is DISABLED (prefer Wikidata)
+      const preferWikidata = useAppStore.getState().preferences.preferWikidataArtwork;
+      if (movies.length > 0 && !preferWikidata) {
         const qids = movies.map((m) => m.wikidataId).filter((id): id is string => !!id);
         const dbpediaThumbs = await getDbpediaThumbnails(qids, { signal: options.signal });
         
@@ -608,8 +608,8 @@ export async function getWikidataMovieDetails(
   wikidataId: string,
   options: WikidataRequestOptions = {}
 ): Promise<ServiceResult<{ posterUrl?: string; overview?: string }>> {
-  const preferDbpedia = useAppStore.getState().preferences.preferDbpediaArtwork;
-  if (preferDbpedia) {
+  const preferWikidata = useAppStore.getState().preferences.preferWikidataArtwork;
+  if (!preferWikidata) {
     const dbpediaThumbs = await getDbpediaThumbnails([wikidataId], {
       signal: options.signal,
     });

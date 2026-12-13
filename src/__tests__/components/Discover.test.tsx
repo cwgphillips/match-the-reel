@@ -51,11 +51,11 @@ describe('Discover', () => {
   it('does not query external sources on mount or when changing filters', () => {
     useAppStore.setState({
       ...createInitialState(),
-      preferences: {
-        country: 'GB',
-        streamingServices: [],
-        preferDbpediaArtwork: true,
-      },
+        preferences: {
+          country: 'GB',
+          streamingServices: [],
+          preferWikidataArtwork: true,
+        },
     });
 
     renderDiscover();
@@ -200,7 +200,7 @@ describe('Discover', () => {
       preferences: {
           country: 'GB',
           streamingServices: ['mubi'],
-          preferDbpediaArtwork: true,
+          preferWikidataArtwork: true,
         },
     });
 

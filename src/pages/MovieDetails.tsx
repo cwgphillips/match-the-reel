@@ -84,7 +84,7 @@ const MovieDetails: React.FC = () => {
 
             // Priority logic for artwork
             if (
-              preferences.preferDbpediaArtwork &&
+              !preferences.preferWikidataArtwork &&
               movieSummary?.posterUrl &&
               movieData
             ) {
