@@ -444,10 +444,15 @@ const MovieDetails: React.FC = () => {
               </div>
             )}
             
-            <p className="text-[10px] text-slate-400 text-center italic">
-              Streaming data provided by {movie.streaming?.source === 'watchmode' ? 'Watchmode' : 'TMDB'}. 
-              Availability can change.
-            </p>
+            <div className="text-[10px] text-slate-400 text-center italic space-y-1">
+              <p>
+                Streaming data provided by {movie.streaming?.source === 'watchmode' ? 'Watchmode' : 'TMDB'}.
+                Availability can change.
+              </p>
+              <p>
+                This product uses the TMDB API but is not endorsed or certified by TMDB.
+              </p>
+            </div>
           </div>
         </div>
       </div>

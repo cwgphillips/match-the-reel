@@ -36,7 +36,7 @@ const API_KEY_FIELDS: readonly ApiKeyFieldConfig[] = [
     label: 'TMDB API Key or Read Access Token',
     placeholder: 'Enter your TMDB v3 API key or v4 token',
     description:
-      'Used to fetch film metadata, posters, and YouTube trailer links.',
+      'Used to fetch film metadata, posters, and YouTube trailer links. This product uses the TMDB API but is not endorsed or certified by TMDB.',
   },
   {
     key: 'omdb',

@@ -34,3 +34,8 @@ The application will query client-side data from:
 - **Data Persistence:** 
   - **User Data:** The "My List" feature, application preferences (such as selected "Places Available" for streaming), and the local actor search history (`cachedActors`) will be saved locally using the browser's `localStorage` (via Zustand's `persist` middleware). This ensures data is retained seamlessly between sessions.
   - **API Keys:** If users are required to provide their own credentials/API keys (e.g., TMDB, OMDb, JustWatch) to query sources, these will also be securely stored in `localStorage`. This ensures keys remain entirely on the client side and never touch a backend server.
+
+## Attribution & Licensing
+- **TMDB:** The application must display the following notice: "This product uses the TMDB API but is not endorsed or certified by TMDB." This is currently implemented in the global footer and documentation.
+- **Wikidata / DBpedia:** Data is used under the terms of the respective semantic endpoints.
+- **JustWatch / Watchmode:** Streaming availability data is attributed where appropriate.

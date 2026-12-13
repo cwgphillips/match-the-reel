@@ -30,3 +30,10 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Acknowledgements
+
+- This product uses the TMDB API but is not endorsed or certified by TMDB.
+- Streaming data provided by JustWatch / Watchmode.
+- Semantic data provided by Wikidata and DBpedia.
+- Ratings and additional metadata provided by OMDb.
