@@ -1,6 +1,7 @@
 # List of thigns to address
 
 ## Discover Page
+1. [x] Rotten Tomato and IMDB scores are missing from the film tiles. Add these as well as TMDB where available.
 1. [x] When I press Back to Discover the previous search is lost, make it so the list is remembered without having to re-do the search.
 1. [x] The film posters are still not being shown on either the "Discover" or the "Detail" page
 1. [x] Place holder film artwork too large, reduce by approximately one third in height
