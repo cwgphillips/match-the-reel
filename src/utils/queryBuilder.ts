@@ -207,6 +207,19 @@ export function buildFilmDiscoveryQuery(
     durationRange !== undefined ||
     (useInnerOrderBy && filters.sortBy === 'durationMinutes');
 
+  const hasScoreFilter =
+    filters.imdbScore?.min !== undefined ||
+    filters.imdbScore?.max !== undefined ||
+    filters.rottenTomatoesScore?.min !== undefined ||
+    filters.rottenTomatoesScore?.max !== undefined;
+
+  const hasScoreSort =
+    filters.sortBy === 'imdbScore' || filters.sortBy === 'rottenTomatoesScore';
+
+  // Increase the candidate pool if we need to filter or sort by scores locally later
+  const sparqlLimit =
+    hasScoreFilter || hasScoreSort ? Math.max(limit, 50) : limit;
+
   const innerWhere: string[] = [];
 
   // 1. Actors (highly restrictive)
@@ -278,6 +291,8 @@ export function buildFilmDiscoveryQuery(
         'UNION { ?article schema:about ?film ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?wikipediaTitle . }',
         'UNION { ?film wdt:P1476 ?nativeTitle . }',
         ...(includeInnerDuration ? [] : ['UNION { ?film wdt:P2047 ?duration . }']),
+        'UNION { ?film p:P444 ?imdbStatement . ?imdbStatement ps:P444 ?imdbScoreRaw . ?imdbStatement pq:P447 wd:Q37312 . }',
+        'UNION { ?film p:P444 ?rtStatement . ?rtStatement ps:P444 ?rtScoreRaw . ?rtStatement pq:P447 wd:Q105584 . }',
       ]
     : [
         '{ ?film wdt:P345 ?imdbId . }',
@@ -290,11 +305,13 @@ export function buildFilmDiscoveryQuery(
         'UNION { ?film wdt:P495 ?country . }',
         'UNION { ?film wdt:P161 ?actor . }',
         'UNION { ?film (wdt:P2629|wdt:P1657) ?ageRating . }',
+        'UNION { ?film p:P444 ?imdbStatement . ?imdbStatement ps:P444 ?imdbScoreRaw . ?imdbStatement pq:P447 wd:Q37312 . }',
+        'UNION { ?film p:P444 ?rtStatement . ?rtStatement ps:P444 ?rtScoreRaw . ?rtStatement pq:P447 wd:Q105584 . }',
       ];
 
   const selectColumns = simplified
-    ? '?film ?filmLabel ?releaseDate ?duration ?imdbId ?tmdbId ?image ?wikipediaTitle ?nativeTitle'
-    : '?film ?filmLabel ?releaseDate ?duration ?imdbId ?tmdbId ?image ?wikipediaTitle ?nativeTitle ?genreLabel ?countryLabel ?actorLabel ?ageRatingLabel';
+    ? '?film ?filmLabel ?releaseDate ?duration ?imdbId ?tmdbId ?image ?wikipediaTitle ?nativeTitle ?imdbScoreRaw ?rtScoreRaw'
+    : '?film ?filmLabel ?releaseDate ?duration ?imdbId ?tmdbId ?image ?wikipediaTitle ?nativeTitle ?genreLabel ?countryLabel ?actorLabel ?ageRatingLabel ?imdbScoreRaw ?rtScoreRaw';
 
   const outerOrderBy = resolveOrderByClause(
     filters.sortBy,
@@ -305,6 +322,9 @@ export function buildFilmDiscoveryQuery(
   return [
     'PREFIX wd: <http://www.wikidata.org/entity/>',
     'PREFIX wdt: <http://www.wikidata.org/prop/direct/>',
+    'PREFIX p: <http://www.wikidata.org/prop/>',
+    'PREFIX ps: <http://www.wikidata.org/prop/statement/>',
+    'PREFIX pq: <http://www.wikidata.org/prop/qualifier/>',
     'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>',
     'PREFIX wikibase: <http://wikiba.se/ontology#>',
     'PREFIX bd: <http://www.bigdata.com/rdf#>',
@@ -318,7 +338,7 @@ export function buildFilmDiscoveryQuery(
     '    }',
     '    GROUP BY ?film',
     ...(innerOrderBy ? [`    ${innerOrderBy}`] : []),
-    `    LIMIT ${limit}`,
+    `    LIMIT ${sparqlLimit}`,
     ...(offset > 0 ? [`    OFFSET ${offset}`] : []),
     '  }',
     '  OPTIONAL {',

@@ -34,6 +34,8 @@ export type WikidataFilmBinding = {
   countryLabel?: SparqlBindingValue;
   actorLabel?: SparqlBindingValue;
   ageRatingLabel?: SparqlBindingValue;
+  imdbScoreRaw?: SparqlBindingValue;
+  rtScoreRaw?: SparqlBindingValue;
 };
 
 export type WikidataActorBinding = {

@@ -10,6 +10,7 @@ import type { MovieSummary } from '../../types/models';
 vi.mock('../../services/sparql/wikidata', () => ({
   discoverFilms: vi.fn(),
   searchActors: vi.fn(),
+  sortMovieSummaries: vi.fn((movies) => movies),
 }));
 
 vi.mock('../../services/rest/tmdb', () => ({

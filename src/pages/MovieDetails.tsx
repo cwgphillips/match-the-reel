@@ -170,6 +170,54 @@ const MovieDetails: React.FC = () => {
           }
         }
 
+        // 6. Merge fallback scores from movieSummary if they exist and are missing from results
+        if (movieData && movieSummary) {
+          const currentRatings = movieData.ratings || [];
+          const updatedRatings = [...currentRatings];
+
+          if (
+            typeof movieSummary.imdbScore === 'number' &&
+            !currentRatings.some((r) => r.source === 'imdb')
+          ) {
+            updatedRatings.push({
+              source: 'imdb',
+              value: `${movieSummary.imdbScore.toFixed(1)}/10`,
+              normalisedScore: Math.round(movieSummary.imdbScore * 10),
+            });
+          }
+
+          if (
+            typeof movieSummary.rottenTomatoesScore === 'number' &&
+            !currentRatings.some((r) => r.source === 'rotten_tomatoes')
+          ) {
+            updatedRatings.push({
+              source: 'rotten_tomatoes',
+              value: `${Math.round(movieSummary.rottenTomatoesScore)}%`,
+              normalisedScore: Math.round(movieSummary.rottenTomatoesScore),
+            });
+          }
+
+          if (
+            typeof movieSummary.tmdbScore === 'number' &&
+            !currentRatings.some((r) => r.source === 'tmdb')
+          ) {
+            updatedRatings.push({
+              source: 'tmdb',
+              value: `${movieSummary.tmdbScore.toFixed(1)}/10`,
+              normalisedScore: Math.round(movieSummary.tmdbScore * 10),
+            });
+          }
+
+          movieData = {
+            ...movieData,
+            ratings: updatedRatings,
+            // Ensure scores are also set on the top-level properties
+            imdbScore: movieData.imdbScore ?? movieSummary.imdbScore,
+            rottenTomatoesScore: movieData.rottenTomatoesScore ?? movieSummary.rottenTomatoesScore,
+            tmdbScore: movieData.tmdbScore ?? movieSummary.tmdbScore,
+          };
+        }
+
         setMovie(movieData);
       } catch (err) {
         setError('An unexpected error occurred while fetching movie details.');

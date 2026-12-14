@@ -13,8 +13,9 @@ import MultiSelect, {
 } from '../components/common/MultiSelect';
 import Slider from '../components/common/Slider';
 import MovieCard from '../components/movie/MovieCard';
+import { getOmdbMovieByImdbId } from '../services/rest/omdb';
 import { searchTmdbActors, getTmdbMovieDetails, findTmdbMovieByExternalId } from '../services/rest/tmdb';
-import { discoverFilms, searchActors } from '../services/sparql/wikidata';
+import { discoverFilms, searchActors, sortMovieSummaries } from '../services/sparql/wikidata';
 import { useAppStore } from '../store/useAppStore';
 import type {
   CachedActorInput,
@@ -61,6 +62,7 @@ export default function Discover() {
     (state) => state.preferences.streamingServices
   );
   const tmdbApiKey = useAppStore((state) => state.apiKeys.tmdb);
+  const omdbApiKey = useAppStore((state) => state.apiKeys.omdb);
   const myList = useAppStore((state) => state.myList);
   const cachedActors = useAppStore((state) => state.cachedActors);
   const addToMyList = useAppStore((state) => state.addToMyList);
@@ -186,41 +188,120 @@ export default function Discover() {
 
       let movies = response.data;
 
-      // 3. Enrich with TMDB posters if missing and key available
-      if (tmdbApiKey.trim()) {
+      // 3. Enrich with posters and scores if keys available
+      const hasTmdb = tmdbApiKey.trim().length > 0;
+      const hasOmdb = omdbApiKey.trim().length > 0;
+
+      if (hasTmdb || hasOmdb) {
         const enrichmentPromises = movies.map(async (movie) => {
-          if (movie.posterUrl) return movie;
+          let enriched = { ...movie };
 
-          try {
-            let tmdbId = movie.tmdbId;
-            if (!tmdbId && movie.imdbId) {
-              const findResult = await findTmdbMovieByExternalId(movie.imdbId, 'imdb_id', { apiKey: tmdbApiKey });
-              if (findResult.ok && findResult.data?.tmdbId) {
-                tmdbId = findResult.data.tmdbId;
+          // A. Enrich via TMDB (poster and TMDB score)
+          if (hasTmdb) {
+            try {
+              let tmdbId = movie.tmdbId;
+              if (!tmdbId && movie.imdbId) {
+                const findResult = await findTmdbMovieByExternalId(movie.imdbId, 'imdb_id', {
+                  apiKey: tmdbApiKey,
+                });
+                if (findResult.ok && findResult.data?.tmdbId) {
+                  tmdbId = findResult.data.tmdbId;
+                }
+              } else if (!tmdbId && movie.wikidataId) {
+                const findResult = await findTmdbMovieByExternalId(movie.wikidataId, 'wikidata_id', {
+                  apiKey: tmdbApiKey,
+                });
+                if (findResult.ok && findResult.data?.tmdbId) {
+                  tmdbId = findResult.data.tmdbId;
+                }
               }
-            } else if (!tmdbId && movie.wikidataId) {
-              const findResult = await findTmdbMovieByExternalId(movie.wikidataId, 'wikidata_id', { apiKey: tmdbApiKey });
-              if (findResult.ok && findResult.data?.tmdbId) {
-                tmdbId = findResult.data.tmdbId;
-              }
-            }
 
-            if (tmdbId) {
-              const detailsResult = await getTmdbMovieDetails(tmdbId, { apiKey: tmdbApiKey });
-              if (detailsResult.ok && detailsResult.data.posterUrl) {
-                return { ...movie, posterUrl: detailsResult.data.posterUrl, tmdbId };
+              if (tmdbId) {
+                const detailsResult = await getTmdbMovieDetails(tmdbId, {
+                  apiKey: tmdbApiKey,
+                });
+                if (detailsResult.ok) {
+                  const tmdbRating = detailsResult.data.ratings?.find(
+                    (r) => r.source === 'tmdb'
+                  );
+                  enriched = {
+                    ...enriched,
+                    tmdbId,
+                    imdbId: enriched.imdbId || detailsResult.data.imdbId,
+                    posterUrl: enriched.posterUrl || detailsResult.data.posterUrl,
+                    tmdbScore:
+                      tmdbRating?.normalisedScore !== undefined
+                        ? tmdbRating.normalisedScore / 10
+                        : undefined,
+                  };
+                }
               }
+            } catch (e) {
+              console.error(`Failed to enrich via TMDB for ${movie.title}:`, e);
             }
-          } catch (e) {
-            console.error(`Failed to enrich poster for ${movie.title}:`, e);
           }
-          return movie;
+
+          // B. Enrich via OMDb (IMDb and Rotten Tomatoes scores)
+          if (hasOmdb && enriched.imdbId) {
+            try {
+              const omdbResult = await getOmdbMovieByImdbId(enriched.imdbId, {
+                apiKey: omdbApiKey,
+              });
+              if (omdbResult.ok) {
+                enriched = {
+                  ...enriched,
+                  imdbScore: omdbResult.data.imdbScore ?? enriched.imdbScore,
+                  rottenTomatoesScore:
+                    omdbResult.data.rottenTomatoesScore ?? enriched.rottenTomatoesScore,
+                };
+              }
+            } catch (e) {
+              console.error(`Failed to enrich via OMDb for ${movie.title}:`, e);
+            }
+          }
+
+          return enriched;
         });
 
         movies = await Promise.all(enrichmentPromises);
       }
 
-      setResults(movies);
+      // 4. Apply hybrid filters (exclude only if score is known and outside range)
+      let filtered = movies;
+      if (filters.imdbScore?.min !== undefined || filters.imdbScore?.max !== undefined) {
+        filtered = filtered.filter((m) => {
+          if (m.imdbScore === undefined) return true;
+          if (filters.imdbScore?.min !== undefined && m.imdbScore < filters.imdbScore.min)
+            return false;
+          if (filters.imdbScore?.max !== undefined && m.imdbScore > filters.imdbScore.max)
+            return false;
+          return true;
+        });
+      }
+      if (
+        filters.rottenTomatoesScore?.min !== undefined ||
+        filters.rottenTomatoesScore?.max !== undefined
+      ) {
+        filtered = filtered.filter((m) => {
+          if (m.rottenTomatoesScore === undefined) return true;
+          if (
+            filters.rottenTomatoesScore?.min !== undefined &&
+            m.rottenTomatoesScore < filters.rottenTomatoesScore.min
+          )
+            return false;
+          if (
+            filters.rottenTomatoesScore?.max !== undefined &&
+            m.rottenTomatoesScore > filters.rottenTomatoesScore.max
+          )
+            return false;
+          return true;
+        });
+      }
+
+      // 5. Apply final sort and limit
+      const finalResults = sortMovieSummaries(filtered, filters).slice(0, filters.limit ?? 20);
+
+      setResults(finalResults);
       setResultSource(response.source);
 
       // Persist all discovered actors into the local actor cache

@@ -176,6 +176,7 @@ export interface MovieSummary {
   posterUrl?: string;
   imdbScore?: number;
   rottenTomatoesScore?: number;
+  tmdbScore?: number;
 }
 
 export interface MovieDetails extends MovieSummary {

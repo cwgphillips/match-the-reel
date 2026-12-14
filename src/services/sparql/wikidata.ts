@@ -81,6 +81,31 @@ const parseNumericValue = (raw?: string): number | undefined => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 };
 
+const parseImdbScoreWikidata = (raw?: string): number | undefined => {
+  if (!raw) return undefined;
+  // Handle formats like "8.6/10", "6,6/10", "8.6"
+  const match = raw.replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+  if (!match) return undefined;
+  let score = Number(match[1]);
+  if (score > 10 && score <= 100) score = score / 10;
+  return Number.isFinite(score) && score > 0 ? score : undefined;
+};
+
+const parseRtScoreWikidata = (raw?: string): number | undefined => {
+  if (!raw) return undefined;
+  // Handle formats like "95%", "6.2", "9/10"
+  if (raw.includes('%')) {
+    const match = raw.match(/(\d+)/);
+    return match ? Number(match[1]) : undefined;
+  }
+  const match = raw.replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+  if (!match) return undefined;
+  let score = Number(match[1]);
+  // If editors put average rating (out of 10) instead of Tomatometer, normalise it
+  if (score <= 10) score = score * 10;
+  return Number.isFinite(score) && score > 0 && score <= 100 ? score : undefined;
+};
+
 const serialiseFiltersKey = (filters: DiscoveryFilters): string =>
   JSON.stringify({
     genres: filters.genres ?? [],
@@ -122,6 +147,8 @@ export function normaliseWikidataBindings(
     countries: Set<string>;
     actors: Set<string>;
     ageRating?: string;
+    imdbScore?: number;
+    rottenTomatoesScore?: number;
   }
 
   const byId = new Map<string, MutableMovieRecord>();
@@ -220,6 +247,19 @@ export function normaliseWikidataBindings(
     if (actor && !/^Q\d+$/.test(actor)) {
       entry.actors.add(actor);
     }
+
+    if (row.imdbScoreRaw?.value) {
+      const parsed = parseImdbScoreWikidata(row.imdbScoreRaw.value);
+      if (parsed !== undefined) {
+        entry.imdbScore = Math.max(entry.imdbScore || 0, parsed);
+      }
+    }
+    if (row.rtScoreRaw?.value) {
+      const parsed = parseRtScoreWikidata(row.rtScoreRaw.value);
+      if (parsed !== undefined) {
+        entry.rottenTomatoesScore = Math.max(entry.rottenTomatoesScore || 0, parsed);
+      }
+    }
   }
 
   return Array.from(byId.values()).map((item) => ({
@@ -237,10 +277,12 @@ export function normaliseWikidataBindings(
     countries: Array.from(item.countries),
     actors: Array.from(item.actors),
     ageRating: item.ageRating,
+    imdbScore: item.imdbScore,
+    rottenTomatoesScore: item.rottenTomatoesScore,
   }));
 }
 
-const sortMovieSummaries = (
+export const sortMovieSummaries = (
   movies: MovieSummary[],
   filters: DiscoveryFilters
 ): MovieSummary[] => {

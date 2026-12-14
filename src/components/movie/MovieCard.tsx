@@ -80,12 +80,34 @@ export default function MovieCard({
           </span>
         )}
 
-        {typeof movie.imdbScore === 'number' && (
-          <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-md bg-amber-400/95 px-2 py-0.5 text-xs font-bold text-slate-950 shadow-sm">
-            <Star className="h-3 w-3 fill-slate-950" aria-hidden="true" />
-            <span>{movie.imdbScore.toFixed(1)}</span>
-          </span>
-        )}
+        <div className="absolute right-2.5 top-2.5 flex flex-col items-end gap-1.5">
+          {typeof movie.rottenTomatoesScore === 'number' && (
+            <span
+              className="inline-flex items-center gap-1 rounded-md bg-rose-600/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm backdrop-blur-sm"
+              title="Rotten Tomatoes Score"
+            >
+              <span>RT {Math.round(movie.rottenTomatoesScore)}%</span>
+            </span>
+          )}
+          {typeof movie.imdbScore === 'number' && (
+            <span
+              className="inline-flex items-center gap-1 rounded-md bg-amber-400/95 px-2 py-0.5 text-xs font-bold text-slate-950 shadow-sm backdrop-blur-sm"
+              title="IMDb Score"
+            >
+              <Star className="h-3 w-3 fill-slate-950" aria-hidden="true" />
+              <span>{movie.imdbScore.toFixed(1)}</span>
+            </span>
+          )}
+          {typeof movie.tmdbScore === 'number' && (
+            <span
+              className="inline-flex items-center gap-1 rounded-md bg-blue-600/90 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm backdrop-blur-sm"
+              title="TMDB Score"
+            >
+              <span>TMDB</span>
+              <span>{movie.tmdbScore.toFixed(1)}</span>
+            </span>
+          )}
+        </div>
       </Link>
 
       <div className="flex flex-1 flex-col justify-between gap-3 p-4">
@@ -108,11 +130,6 @@ export default function MovieCard({
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
                 <span>{durationLabel}</span>
-              </span>
-            )}
-            {typeof movie.rottenTomatoesScore === 'number' && (
-              <span className="font-medium text-rose-700">
-                RT {Math.round(movie.rottenTomatoesScore)}%
               </span>
             )}
           </div>
