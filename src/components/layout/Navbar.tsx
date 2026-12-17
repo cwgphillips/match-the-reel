@@ -1,5 +1,6 @@
 import { NavLink, Link } from 'react-router-dom';
 import { Film } from 'lucide-react';
+import { Login } from './Login';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
@@ -20,7 +21,7 @@ export default function Navbar() {
           className="flex items-center space-x-2 text-xl font-bold tracking-tight hover:text-blue-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded"
         >
           <Film className="w-6 h-6 text-blue-400" aria-hidden="true" />
-          <span>lets-watch</span>
+          <span>match-the-reel</span>
         </Link>
         <div className="flex flex-wrap items-center gap-2 sm:gap-4">
           {NAV_ITEMS.map((item) => (
@@ -39,6 +40,9 @@ export default function Navbar() {
               {item.label}
             </NavLink>
           ))}
+          <div className="ml-2 border-l border-slate-700 pl-4">
+            <Login />
+          </div>
         </div>
       </nav>
     </header>

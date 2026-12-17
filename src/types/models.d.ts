@@ -18,6 +18,13 @@ export interface StreamingProviderOption {
   name: string;
 }
 
+export interface User {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+}
+
 export interface UserPreferences {
   country: CountryCode;
   streamingServices: string[];
@@ -54,6 +61,8 @@ export interface CachedActorInput {
 }
 
 export interface AppStoreState {
+  user: User | null;
+  isAuthLoading: boolean;
   apiKeys: ApiKeys;
   preferences: UserPreferences;
   myList: SavedMovie[];
@@ -62,6 +71,8 @@ export interface AppStoreState {
 }
 
 export interface AppStoreActions {
+  setUser: (user: User | null) => void;
+  setAuthLoading: (loading: boolean) => void;
   setApiKeys: (keys: ApiKeys) => void;
   updateApiKey: (provider: ApiProviderKey, value: string) => void;
   clearApiKeys: () => void;
@@ -69,8 +80,10 @@ export interface AppStoreActions {
   setStreamingServices: (services: string[]) => void;
   toggleStreamingService: (serviceId: string) => void;
   setPreferWikidataArtwork: (prefer: boolean) => void;
+  setMyList: (list: SavedMovie[]) => void;
   addToMyList: (movie: Omit<SavedMovie, 'addedAt'>) => void;
   removeFromMyList: (id: string) => void;
+  setPreferences: (preferences: UserPreferences) => void;
   upsertCachedActors: (actors: CachedActorInput[]) => void;
   clearCachedActors: () => void;
   resetPreferences: () => void;

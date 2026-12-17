@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import ErrorBoundary from './components/common/ErrorBoundary';
+import { AuthSync } from './components/layout/AuthSync';
 import Home from './pages/Home';
 import Discover from './pages/Discover';
 import MovieDetails from './pages/MovieDetails';
@@ -43,6 +44,7 @@ function App() {
   return (
     <BrowserRouter>
       <ErrorBoundary>
+        <AuthSync />
         <AppRoutes />
       </ErrorBoundary>
     </BrowserRouter>

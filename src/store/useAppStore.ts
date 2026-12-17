@@ -33,6 +33,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
 };
 
 export const createInitialState = (): AppStoreState => ({
+  user: null,
+  isAuthLoading: true,
   apiKeys: { ...DEFAULT_API_KEYS },
   preferences: {
     country: DEFAULT_PREFERENCES.country,
@@ -216,6 +218,10 @@ export const useAppStore = create<AppStore>()(
     (set) => ({
       ...createInitialState(),
 
+      setUser: (user) => set({ user }),
+
+      setAuthLoading: (loading) => set({ isAuthLoading: loading }),
+
       setApiKeys: (keys: ApiKeys) =>
         set({
           apiKeys: sanitiseApiKeys(keys),
@@ -273,6 +279,8 @@ export const useAppStore = create<AppStore>()(
           },
         })),
 
+      setMyList: (list) => set({ myList: list }),
+
       addToMyList: (movie: Omit<SavedMovie, 'addedAt'>) =>
         set((state) => {
           if (state.myList.some((item) => item.id === movie.id)) {
@@ -291,6 +299,8 @@ export const useAppStore = create<AppStore>()(
         set((state) => ({
           myList: state.myList.filter((item) => item.id !== id),
         })),
+
+      setPreferences: (preferences) => set({ preferences }),
 
       upsertCachedActors: (actors: CachedActorInput[]) =>
         set((state) => ({
@@ -336,7 +346,7 @@ export const useAppStore = create<AppStore>()(
         preferences: state.preferences,
         myList: state.myList,
         cachedActors: state.cachedActors,
-        // discoverState is intentionally omitted from persistence
+        // user, isAuthLoading, and discoverState are intentionally omitted from persistence
       }),
       migrate: (persistedState: unknown): AppStoreState => {
         const initialState = createInitialState();
@@ -345,6 +355,8 @@ export const useAppStore = create<AppStore>()(
         }
         const record = persistedState as Partial<AppStoreState>;
         return {
+          user: initialState.user,
+          isAuthLoading: initialState.isAuthLoading,
           apiKeys: sanitiseApiKeys(record.apiKeys),
           preferences: sanitisePreferences(record.preferences),
           myList: Array.isArray(record.myList) ? record.myList : [],
