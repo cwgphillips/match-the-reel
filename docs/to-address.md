@@ -24,3 +24,4 @@ by Rotten Tomatoes and or IMDb score
 ## Bug List
 1. [ ] When a user logs out of the application, their credentials like TMDB API Key are retained - they should be removed from any local cache.
 1. [ ] When a user logs out of the application, their "My List" is retained - it should be removed from any local cache.
+1. [ ] It seems if the film poster is not retireved when going to view My List the placeholder image is there. This occurs even after confirming a valid TMBD API key and other posters showing when searching. If a poster is not cached, the app should try to retrieve it when displaying "My List"
