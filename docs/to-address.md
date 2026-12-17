@@ -20,6 +20,7 @@ by Rotten Tomatoes and or IMDb score
 1. [x] Can we register users using the social/google/outlook account and store their lists and preferences remotely
 1. [ ] Optimise the order on the SPARQL queries.
 1. [x] Investigate the benefit of adding a dedicated DBpedia service (e.g. for richer artwork or metadata not present in Wikidata)
+1. [ ] Option for user to request API keys are not stored in Firebase.
 
 ## Bug List
 1. [x] When a user logs out of the application, their credentials like TMDB API Key are retained - they should be removed from any local cache.
