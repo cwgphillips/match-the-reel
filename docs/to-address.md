@@ -20,3 +20,7 @@ by Rotten Tomatoes and or IMDb score
 1. [x] Can we register users using the social/google/outlook account and store their lists and preferences remotely
 1. [ ] Optimise the order on the SPARQL queries.
 1. [x] Investigate the benefit of adding a dedicated DBpedia service (e.g. for richer artwork or metadata not present in Wikidata)
+
+## Bug List
+1. [ ] When a user logs out of the application, their credentials like TMDB API Key are retained - they should be removed from any local cache.
+1. [ ] When a user logs out of the application, their "My List" is retained - it should be removed from any local cache.
