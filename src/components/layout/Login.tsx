@@ -6,7 +6,14 @@ import { useAppStore } from '../../store/useAppStore';
 import { Button } from '../common/Button';
 
 export const Login = () => {
-  const { user, isAuthLoading } = useAppStore();
+  const {
+    user,
+    isAuthLoading,
+    clearApiKeys,
+    setMyList,
+    resetPreferences,
+    resetDiscoverState,
+  } = useAppStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,6 +32,11 @@ export const Login = () => {
   const handleLogout = async () => {
     try {
       await signOut(auth);
+      // Clear local state
+      clearApiKeys();
+      setMyList([]);
+      resetPreferences();
+      resetDiscoverState();
       setIsDropdownOpen(false);
     } catch (err) {
       console.error('Logout error:', err);
