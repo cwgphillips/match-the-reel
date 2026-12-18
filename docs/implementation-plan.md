@@ -111,3 +111,9 @@ match-the-reel/
 - Implement the "Add to My List" functionality, saving favorite movies to the Zustand store.
 - Build the **My List Page** to display saved movies.
 - Final UI polish, responsiveness checks, error handling, and testing.
+
+### Stage 7: Deployment
+- Configure `firebase.json` for Firebase Hosting (SPA rewrites, cache headers).
+- Configure `.firebaserc` with the target project.
+- Verify manual build and deployment via Firebase CLI.
+- Document deployment steps and post-deployment verification in `README.md`.
