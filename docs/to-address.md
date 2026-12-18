@@ -21,8 +21,11 @@ by Rotten Tomatoes and or IMDb score
 1. [ ] Optimise the order on the SPARQL queries.
 1. [x] Investigate the benefit of adding a dedicated DBpedia service (e.g. for richer artwork or metadata not present in Wikidata)
 1. [ ] Option for user to request API keys are not stored in Firebase.
+1. [ ] Encrypt API keys with user credentials before saving to Firestore.
+1. [ ] Deploy the app to Firebase Hosting.
 
 ## Bug List
 1. [x] When a user logs out of the application, their credentials like TMDB API Key are retained - they should be removed from any local cache.
 1. [x] When a user logs out of the application, their "My List" is retained - it should be removed from any local cache.
+1. [x] When I logout and log back in, "My List" and API keys and user settings have all gone. They should be retained between logging out and in.
 1. [ ] It seems if the film poster is not retireved when going to view My List the placeholder image is there. This occurs even after confirming a valid TMBD API key and other posters showing when searching. If a poster is not cached, the app should try to retrieve it when displaying "My List"

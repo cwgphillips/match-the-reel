@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { signInWithPopup, signOut } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import { LogIn, LogOut, User as UserIcon, Loader2 } from 'lucide-react';
-import { auth, googleProvider, microsoftProvider } from '../../services/firebase';
+import { auth, db, googleProvider, microsoftProvider } from '../../services/firebase';
 import { useAppStore } from '../../store/useAppStore';
 import { Button } from '../common/Button';
 
@@ -9,12 +10,16 @@ export const Login = () => {
   const {
     user,
     isAuthLoading,
+    myList,
+    preferences,
+    apiKeys,
     clearApiKeys,
     setMyList,
     resetPreferences,
     resetDiscoverState,
   } = useAppStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleLogin = async (provider: 'google' | 'microsoft') => {
@@ -30,7 +35,44 @@ export const Login = () => {
   };
 
   const handleLogout = async () => {
+    setIsLoggingOut(true);
+    setError(null);
     try {
+      // Force a final sync before logging out to ensure debounced changes aren't lost.
+      // We use a timeout to ensure a slow network doesn't hang the logout forever.
+      if (user) {
+        try {
+          // Firestore does not accept 'undefined' fields. 
+          // We strip them by JSON serialising/deserialising.
+          const cleanMyList = JSON.parse(JSON.stringify(myList));
+          const cleanPrefs = JSON.parse(JSON.stringify(preferences));
+          const cleanKeys = JSON.parse(JSON.stringify(apiKeys));
+
+          const syncPromise = Promise.all([
+            setDoc(
+              doc(db, 'users', user.uid),
+              {
+                myList: cleanMyList,
+                preferences: cleanPrefs,
+                updatedAt: new Date().toISOString(),
+              },
+              { merge: true }
+            ),
+            setDoc(doc(db, 'users', user.uid, 'private', 'keys'), cleanKeys, {
+              merge: true,
+            }),
+          ]);
+
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Sync timeout')), 3000)
+          );
+
+          await Promise.race([syncPromise, timeoutPromise]);
+        } catch (syncErr) {
+          console.error('Final sync skipped or failed before logout:', syncErr);
+        }
+      }
+
       await signOut(auth);
       // Clear local state
       clearApiKeys();
@@ -38,8 +80,11 @@ export const Login = () => {
       resetPreferences();
       resetDiscoverState();
       setIsDropdownOpen(false);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Logout error:', err);
+      setError(err.message || 'Failed to sign out');
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -89,10 +134,15 @@ export const Login = () => {
               </div>
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                disabled={isLoggingOut}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <LogOut className="w-4 h-4" />
-                Sign out
+                {isLoggingOut ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <LogOut className="w-4 h-4" />
+                )}
+                {isLoggingOut ? 'Signing out...' : 'Sign out'}
               </button>
             </div>
           </>
@@ -141,8 +191,7 @@ export const Login = () => {
               <p className="mt-3 text-xs text-red-500">{error}</p>
             )}
             <p className="mt-3 text-[10px] text-gray-400 leading-tight">
-              Sign in to save your "My List" and preferences to the cloud. 
-              Sensitive API keys always remain on your local device.
+              Sign in to save your "My List", preferences, and API keys securely to the cloud.
             </p>
           </div>
         </>

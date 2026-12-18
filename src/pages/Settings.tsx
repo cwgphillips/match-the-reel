@@ -96,6 +96,32 @@ export default function Settings() {
     setDraftServices(storedPreferences.streamingServices);
   }, [storedPreferences]);
 
+  // Warn about unsaved changes
+  useEffect(() => {
+    const hasChanges =
+      JSON.stringify(draftApiKeys) !== JSON.stringify(storedApiKeys) ||
+      draftCountry !== storedPreferences.country ||
+      draftPreferWikidataArtwork !== storedPreferences.preferWikidataArtwork ||
+      JSON.stringify(draftServices) !==
+        JSON.stringify(storedPreferences.streamingServices);
+
+    if (hasChanges) {
+      const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+        e.preventDefault();
+        e.returnValue = '';
+      };
+      window.addEventListener('beforeunload', handleBeforeUnload);
+      return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    }
+  }, [
+    draftApiKeys,
+    draftCountry,
+    draftPreferWikidataArtwork,
+    draftServices,
+    storedApiKeys,
+    storedPreferences,
+  ]);
+
   const handleApiKeyChange = (provider: ApiProviderKey, value: string) => {
     setStatusMessage(null);
     setDraftApiKeys((prev) => ({
