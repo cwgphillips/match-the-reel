@@ -1,35 +1,90 @@
-# React + TypeScript + Vite
+# match-the-reel
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A modern movie discovery application that helps users find what to watch based on custom filters and real-time streaming availability across various platforms.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Advanced Discovery:** Filter movies using complex criteria including genres, release countries, actors, age ratings, and streaming service availability (Netflix, Prime Video, Disney+, etc.).
+- **Smart Actor Search:** Integrated actor lookup with Wikidata and TMDB, featuring local caching for performance and immediate suggestions as you type.
+- **Real-time Streaming Info:** Check current streaming availability based on your location using JustWatch and Watchmode data.
+- **Rich Movie Insights:** View detailed metadata, multiple rating scores (IMDb, Rotten Tomatoes), related media, and embedded film trailers.
+- **Cloud Sync & Privacy:** Securely sync your "My List", preferences, and API keys across devices using Firebase Authentication and Firestore.
+- **Responsive Design:** A clean, dark-themed UI built with Tailwind CSS that works beautifully on desktop and mobile.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Framework:** React 19 (Functional Components, Hooks)
+- **Language:** TypeScript
+- **State Management:** Zustand
+- **Styling:** Tailwind CSS
+- **Routing:** React Router DOM 7
+- **Backend:** Google Firebase (Auth, Hosting, Firestore)
+- **Linting:** Oxlint
+- **Testing:** Vitest & React Testing Library
 
-## Expanding the Oxlint configuration
+## Data Sources
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+- **Semantic Data:** SPARQL endpoints (Wikidata / DBpedia) for advanced custom filtering.
+- **Movie Databases:** TMDB and OMDb for metadata, posters, and ratings.
+- **Streaming Availability:** JustWatch and Watchmode APIs.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+## Getting Started
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### Prerequisites
+
+- Node.js (v18 or higher)
+- A Firebase project (for Auth and Firestore features)
+- API Keys for:
+  - TMDB (The Movie Database)
+  - OMDb (Open Movie Database)
+  - JustWatch or Watchmode (for streaming data)
+
+### Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/cwgphillips/match-the-reel.git
+   cd match-the-reel
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Configure Environment:**
+   Update your API keys and Firebase configuration in the application settings page or via relevant configuration files.
+
+   For example,
+
+   ```
+   VITE_FIREBASE_API_KEY=
+   VITE_FIREBASE_AUTH_DOMAIN=
+   VITE_FIREBASE_PROJECT_ID=
+   VITE_FIREBASE_STORAGE_BUCKET=
+   VITE_FIREBASE_MESSAGING_SENDER_ID=
+   VITE_FIREBASE_APP_ID=
+   VITE_FIREBASE_MEASUREMENT_ID=G-
+   ```
+
+4. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+
+   or to make available on a local network too,
+
+   ```bash
+   npm run dev -- --host
+   ```
+
+## Available Scripts
+
+- `npm run dev`: Start the Vite development server.
+- `npm run build`: Build the project for production.
+- `npm run lint`: Run Oxlint to check for code issues.
+- `npm run test`: Run the test suite using Vitest.
+- `npm run preview`: Preview the production build locally.
 
 ## Acknowledgements
 
@@ -37,3 +92,7 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 - Streaming data provided by JustWatch / Watchmode.
 - Semantic data provided by Wikidata and DBpedia.
 - Ratings and additional metadata provided by OMDb.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
