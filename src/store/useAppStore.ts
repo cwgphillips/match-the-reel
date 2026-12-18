@@ -327,7 +327,7 @@ export const useAppStore = create<AppStore>()(
         })),
 
       resetDiscoverState: () =>
-        set((state) => ({
+        set(() => ({
           discoverState: {
             filters: null,
             results: [],

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../../services/firebase';
 import { useAppStore } from '../../store/useAppStore';
 import type { SavedMovie, UserPreferences, ApiKeys } from '../../types/models';

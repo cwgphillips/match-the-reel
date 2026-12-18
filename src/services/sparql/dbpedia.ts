@@ -1,5 +1,4 @@
 import { RateLimiter, fetchWithResilience } from '../httpClient';
-import type { ServiceResult } from '../../types/models';
 import type { SparqlJsonResponse } from '../../types/api';
 
 export const DBPEDIA_SPARQL_ENDPOINT = 'https://dbpedia.org/sparql';

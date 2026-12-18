@@ -4,7 +4,7 @@ import { useAppStore } from '../store/useAppStore';
 import { getTmdbMovieDetails, findTmdbMovieByExternalId } from '../services/rest/tmdb';
 import { getOmdbMovieByImdbId } from '../services/rest/omdb';
 import { getStreamingAvailability } from '../services/rest/justwatch';
-import type { MovieDetails as MovieDetailsType, MovieSummary, ServiceError } from '../types/models';
+import type { MovieDetails as MovieDetailsType, MovieSummary } from '../types/models';
 import TrailerPlayer from '../components/movie/TrailerPlayer';
 import { Film } from 'lucide-react';
 
