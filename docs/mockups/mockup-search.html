@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>match-the-reel - Search Mockup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen font-sans">
+    <header class="bg-gray-800 p-4 shadow-md border-b border-gray-700">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-red-500">match-the-reel</h1>
+            <nav>
+                <a href="#" class="text-gray-300 hover:text-white mx-2">Home</a>
+                <a href="#" class="text-gray-300 hover:text-white mx-2">My List</a>
+                <a href="#" class="text-gray-300 hover:text-white mx-2">Settings</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container mx-auto p-4 flex flex-col md:flex-row gap-6 mt-4">
+        <!-- Sidebar Filters -->
+        <aside class="w-full md:w-1/4 bg-gray-800 p-5 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2">Filters</h2>
+            
+            <!-- Multi-select Filters -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-400 mb-1">Genre</label>
+                <div class="bg-gray-700 border border-gray-600 rounded p-2 text-white">
+                    <input type="text" placeholder="Search genres..." class="w-full bg-gray-800 border border-gray-600 rounded p-1 mb-2 text-sm text-white focus:outline-none focus:border-red-500">
+                    <div class="max-h-32 overflow-y-auto text-sm space-y-1 pr-1 custom-scrollbar">
+                        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-600 p-1 rounded"><input type="checkbox" class="accent-red-500"> Action</label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-600 p-1 rounded"><input type="checkbox" class="accent-red-500"> Adventure</label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-600 p-1 rounded"><input type="checkbox" class="accent-red-500"> Comedy</label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-600 p-1 rounded"><input type="checkbox" class="accent-red-500"> Drama</label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-600 p-1 rounded"><input type="checkbox" class="accent-red-500"> Fantasy</label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-600 p-1 rounded"><input type="checkbox" class="accent-red-500" checked> Neo-Noir</label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-600 p-1 rounded"><input type="checkbox" class="accent-red-500"> Romance</label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-600 p-1 rounded"><input type="checkbox" class="accent-red-500" checked> Sci-Fi</label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-600 p-1 rounded"><input type="checkbox" class="accent-red-500"> Thriller</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-400 mb-1">Places Available</label>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    <span class="bg-red-600 px-2 py-1 rounded text-xs cursor-pointer">Netflix</span>
+                    <span class="bg-blue-600 px-2 py-1 rounded text-xs cursor-pointer">Prime Video</span>
+                    <span class="bg-gray-700 px-2 py-1 rounded text-xs cursor-pointer">Disney+</span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-400 mb-1">Age Rating</label>
+                <select class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-white" multiple>
+                    <option>U</option>
+                    <option>PG</option>
+                    <option>12A</option>
+                    <option>15</option>
+                    <option>18</option>
+                </select>
+            </div>
+
+            <!-- Range Sliders -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-1">
+                    <label class="block text-sm font-medium text-gray-400">Release Year</label>
+                    <span class="text-xs text-gray-500">1980 - 2024</span>
+                </div>
+                <div class="relative h-2 bg-gray-700 rounded-full mt-2">
+                    <div class="absolute h-full bg-red-500 rounded-full" style="left: 20%; right: 10%;"></div>
+                    <div class="absolute h-4 w-4 bg-white rounded-full shadow border border-gray-300 top-1/2 transform -translate-y-1/2 cursor-pointer" style="left: 20%;"></div>
+                    <div class="absolute h-4 w-4 bg-white rounded-full shadow border border-gray-300 top-1/2 transform -translate-y-1/2 cursor-pointer" style="right: 10%;"></div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-1">
+                    <label class="block text-sm font-medium text-gray-400">Film Duration (mins)</label>
+                    <span class="text-xs text-gray-500">90 - 180+</span>
+                </div>
+                <div class="relative h-2 bg-gray-700 rounded-full mt-2">
+                    <div class="absolute h-full bg-red-500 rounded-full" style="left: 30%; right: 0%;"></div>
+                    <div class="absolute h-4 w-4 bg-white rounded-full shadow border border-gray-300 top-1/2 transform -translate-y-1/2 cursor-pointer" style="left: 30%;"></div>
+                    <div class="absolute h-4 w-4 bg-white rounded-full shadow border border-gray-300 top-1/2 transform -translate-y-1/2 cursor-pointer" style="right: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <label class="block text-sm font-medium text-gray-400">Rating Filter</label>
+                    <div class="flex items-center bg-gray-700 rounded p-0.5">
+                        <button class="bg-gray-600 text-white text-xs px-2 py-1 rounded shadow-sm">Rotten Tomatoes</button>
+                        <button class="text-gray-400 hover:text-white text-xs px-2 py-1 rounded">IMDb</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center mb-1 mt-2">
+                    <span class="text-xs text-red-400 font-semibold">Rotten Tomatoes (%)</span>
+                    <span class="text-xs text-gray-500">60% - 100%</span>
+                </div>
+                <div class="relative h-2 bg-gray-700 rounded-full mt-2">
+                    <div class="absolute h-full bg-red-500 rounded-full" style="left: 60%; right: 0%;"></div>
+                    <div class="absolute h-4 w-4 bg-white rounded-full shadow border border-gray-300 top-1/2 transform -translate-y-1/2 cursor-pointer" style="left: 60%;"></div>
+                    <div class="absolute h-4 w-4 bg-white rounded-full shadow border border-gray-300 top-1/2 transform -translate-y-1/2 cursor-pointer" style="right: 0%;"></div>
+                </div>
+            </div>
+
+            <button class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition duration-200">
+                Search Movies
+            </button>
+        </aside>
+
+        <!-- Main Content / Results -->
+        <main class="w-full md:w-3/4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Search Results <span class="text-sm text-gray-400 font-normal">(Showing 3 of 42 results)</span></h2>
+                <select class="bg-gray-800 border border-gray-700 rounded p-2 text-sm text-white">
+                    <option>Sort by: RT Score (High to Low)</option>
+                    <option>Sort by: IMDb Score (High to Low)</option>
+                    <option>Sort by: Newest First</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Movie Card 1 -->
+                <div class="bg-gray-800 rounded-lg overflow-hidden shadow-lg hover:ring-2 ring-red-500 transition duration-200 cursor-pointer">
+                    <div class="h-64 bg-gray-700 flex items-center justify-center">
+                        <span class="text-gray-500">Poster Image</span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">Blade Runner 2049</h3>
+                        <p class="text-sm text-gray-400 mb-2">2017 • 163 min • 15</p>
+                        <div class="flex items-center gap-2 mb-3 text-sm">
+                            <span class="bg-red-900/50 text-red-400 px-2 py-0.5 rounded text-xs font-semibold">88% RT</span>
+                            <span class="bg-yellow-900/50 text-yellow-400 px-2 py-0.5 rounded text-xs font-semibold">8.0 IMDb</span>
+                        </div>
+                        <p class="text-xs text-gray-400">Streaming on: Prime Video</p>
+                    </div>
+                </div>
+
+                <!-- Movie Card 2 -->
+                <div class="bg-gray-800 rounded-lg overflow-hidden shadow-lg hover:ring-2 ring-red-500 transition duration-200 cursor-pointer">
+                    <div class="h-64 bg-gray-700 flex items-center justify-center">
+                        <span class="text-gray-500">Poster Image</span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">Drive</h3>
+                        <p class="text-sm text-gray-400 mb-2">2011 • 100 min • 18</p>
+                        <div class="flex items-center gap-2 mb-3 text-sm">
+                            <span class="bg-red-900/50 text-red-400 px-2 py-0.5 rounded text-xs font-semibold">93% RT</span>
+                            <span class="bg-yellow-900/50 text-yellow-400 px-2 py-0.5 rounded text-xs font-semibold">7.8 IMDb</span>
+                        </div>
+                        <p class="text-xs text-gray-400">Streaming on: Netflix</p>
+                    </div>
+                </div>
+
+                <!-- Movie Card 3 -->
+                <div class="bg-gray-800 rounded-lg overflow-hidden shadow-lg hover:ring-2 ring-red-500 transition duration-200 cursor-pointer">
+                    <div class="h-64 bg-gray-700 flex items-center justify-center">
+                        <span class="text-gray-500">Poster Image</span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">Nightcrawler</h3>
+                        <p class="text-sm text-gray-400 mb-2">2014 • 117 min • 15</p>
+                        <div class="flex items-center gap-2 mb-3 text-sm">
+                            <span class="bg-red-900/50 text-red-400 px-2 py-0.5 rounded text-xs font-semibold">95% RT</span>
+                            <span class="bg-yellow-900/50 text-yellow-400 px-2 py-0.5 rounded text-xs font-semibold">7.8 IMDb</span>
+                        </div>
+                        <p class="text-xs text-gray-400">Streaming on: BBC iPlayer</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
