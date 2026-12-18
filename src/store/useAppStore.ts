@@ -17,7 +17,7 @@ import type {
 } from '../types/models';
 import { DEFAULT_COUNTRY } from '../utils/constants';
 
-export const APP_STORAGE_KEY = 'lets-watch-storage';
+export const APP_STORAGE_KEY = 'match-the-reel-storage';
 export const MAX_CACHED_ACTORS = 250;
 
 export const DEFAULT_API_KEYS: ApiKeys = {

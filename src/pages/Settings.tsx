@@ -197,7 +197,7 @@ export default function Settings() {
             <code className="font-mono text-xs bg-blue-100 px-1 py-0.5 rounded">
               localStorage
             </code>{' '}
-            and are never transmitted to a lets-watch server. Public SPARQL
+            and are never transmitted to a match-the-reel server. Public SPARQL
             discovery endpoints (Wikidata / DBpedia) do not require an API key.
           </p>
         </div>

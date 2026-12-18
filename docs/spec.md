@@ -1,7 +1,7 @@
-# lets-watch Specification
+# match-the-reel Specification
 
 ## Overview
-`lets-watch` is a Single Page Application (SPA) designed to help users discover films based on custom filters and real-time streaming availability.
+`match-the-reel` is a Single Page Application (SPA) designed to help users discover films based on custom filters and real-time streaming availability.
 
 ## Tech Stack
 - **Build Tool:** Vite

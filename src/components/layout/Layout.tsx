@@ -9,7 +9,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="bg-slate-900 text-slate-400 text-center p-4 space-y-2">
-        <p>&copy; {new Date().getFullYear()} lets-watch</p>
+        <p>&copy; {new Date().getFullYear()} match-the-reel</p>
         <p className="text-[10px] italic">
           This product uses the TMDB API but is not endorsed or certified by TMDB.
         </p>

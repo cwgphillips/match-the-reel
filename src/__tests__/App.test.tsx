@@ -12,7 +12,7 @@ describe('App Routing', () => {
     );
 
     expect(
-      screen.getByRole('heading', { name: /Welcome to lets-watch/i })
+      screen.getByRole('heading', { name: /Welcome to match-the-reel/i })
     ).toBeInTheDocument();
   });
 

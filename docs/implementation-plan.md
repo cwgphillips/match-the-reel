@@ -3,7 +3,7 @@
 ## Proposed Repository Structure
 
 ```
-lets-watch/
+match-the-reel/
 ├── .clinerules                 # Agent rules
 ├── .env.example                # Example environment variables (e.g. Firebase config)
 ├── .eslintrc.cjs               # ESLint configuration

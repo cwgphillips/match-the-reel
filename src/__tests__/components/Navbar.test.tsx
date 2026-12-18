@@ -10,7 +10,7 @@ describe('Navbar Component', () => {
         <Navbar />
       </BrowserRouter>
     );
-    expect(screen.getByText('lets-watch')).toBeInTheDocument();
+    expect(screen.getByText('match-the-reel')).toBeInTheDocument();
   });
 
   it('renders navigation links', () => {

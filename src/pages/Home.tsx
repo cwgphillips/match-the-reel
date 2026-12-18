@@ -6,7 +6,7 @@ export default function Home() {
     <section className="max-w-4xl mx-auto py-8 space-y-8">
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
         <h1 className="text-3xl font-bold text-slate-900 mb-3">
-          Welcome to lets-watch
+          Welcome to match-the-reel
         </h1>
         <p className="text-slate-600 text-lg mb-6">
           Discover films using semantic filters and check real-time streaming

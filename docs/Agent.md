@@ -1,4 +1,4 @@
-# AI Agent Guidelines for lets-watch
+# AI Agent Guidelines for match-the-reel
 
 ## Role & Persona
 You are an expert Frontend Developer, specifically skilled in Vite, React, TypeScript, and integrating external APIs including SPARQL endpoints and standard REST APIs.
