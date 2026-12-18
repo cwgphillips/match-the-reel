@@ -55,9 +55,27 @@ A modern movie discovery application that helps users find what to watch based o
 3. **Configure Environment:**
    Update your API keys and Firebase configuration in the application settings page or via relevant configuration files.
 
+   For example,
+
+   ```
+   VITE_FIREBASE_API_KEY=
+   VITE_FIREBASE_AUTH_DOMAIN=
+   VITE_FIREBASE_PROJECT_ID=
+   VITE_FIREBASE_STORAGE_BUCKET=
+   VITE_FIREBASE_MESSAGING_SENDER_ID=
+   VITE_FIREBASE_APP_ID=
+   VITE_FIREBASE_MEASUREMENT_ID=G-
+   ```
+
 4. **Start the development server:**
    ```bash
    npm run dev
+   ```
+
+   or to make available on a local network too,
+
+   ```bash
+   npm run dev -- --host
    ```
 
 ## Available Scripts
