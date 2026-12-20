@@ -86,6 +86,38 @@ A modern movie discovery application that helps users find what to watch based o
 - `npm run test`: Run the test suite using Vitest.
 - `npm run preview`: Preview the production build locally.
 
+## Deployment
+
+### Prerequisites
+
+- [Firebase CLI](https://firebase.google.com/docs/cli) installed (`npm install -g firebase-tools`).
+- Logged in to Firebase (`firebase login`).
+
+### Deployment Steps
+
+1. **Build the application:**
+   ```bash
+   npm run build
+   ```
+
+2. **Deploy to Firebase Hosting:**
+   ```bash
+   firebase deploy --only hosting
+   ```
+
+To deploy specific targets or include Firestore rules:
+```bash
+firebase deploy
+```
+
+The application will be available at your Firebase project's URL (e.g., `https://match-the-reel.web.app`).
+
+### Post-Deployment Verification
+
+1. **Authorized Domains:** Ensure your production domain (e.g., `match-the-reel.web.app`) is added to the **Authentication > Settings > Authorized domains** list in the Firebase Console.
+2. **Environment Variables:** Ensure all `VITE_FIREBASE_*` and other API keys are configured in your deployment environment if using a CI/CD pipeline, or available in your local `.env.production` when building manually.
+3. **Routing:** Verify that direct navigation to `/discover` or refreshing the page works correctly (this is handled by the `rewrites` in `firebase.json`).
+
 ## Acknowledgements
 
 - This product uses the TMDB API but is not endorsed or certified by TMDB.
